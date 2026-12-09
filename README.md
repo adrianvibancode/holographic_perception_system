@@ -86,6 +86,31 @@ declarado directamente en `Pipfile`). Ábrelo en VS Code con un kernel de Python
 compatible y ejecuta las celdas en orden. H6, la asignación mensual al cuboctaedro y la
 jerarquía temporal son propuestas de modelado, no constructos o transiciones validados.
 
+## Datos CSV para la siguiente iteración
+
+Empieza con las plantillas vacías [`data/meta-eventos.csv`](data/meta-eventos.csv) y
+[`data/meta-objetivos.csv`](data/meta-objetivos.csv). Cada fila de eventos describe una
+actividad u observación con fecha, periodo, dimensión, tipo, fuente y alcance
+(`software`, `human`, `team`, `system` u otro). `objective_id` enlaza el evento con una
+meta; `metric`, `value` y `unit` solo se llenan cuando la cantidad se definió. Usa
+`case_id` seudónimo para seguir el mismo proceso entre registros, y `state_from` /
+`state_to` únicamente para transiciones observadas.
+
+La plantilla de objetivos permite registrar objetivo, criterio de aceptación, dimensión,
+métrica, línea base, meta, unidad, dirección (`higher_is_better`, `lower_is_better` o
+`qualitative`), periodo, estado y referencia de evidencia. Un push demuestra actividad de
+desarrollo, no por sí solo crecimiento ni logro; una meta se marca `verified` solo con un
+criterio y una referencia que respalden esa decisión. A–C corresponden a software, D–F a
+dimensiones humanas y T a eventos transversales. No incluyas identificadores personales,
+credenciales ni información sensible.
+
+El cuaderno valida los encabezados, fechas, dimensiones, unidades y referencias de logro.
+Resume solo valores con la misma dimensión, métrica, unidad y periodo; calcula progreso
+solo frente a una línea base y meta declaradas. La estimación de transiciones exige pares
+de estados observados y cobertura de salida en cada estado. No se combinan factores ni se
+atribuye causalidad automáticamente. La página puede revisar la estructura de un CSV en
+el navegador; el análisis se realiza localmente en el cuaderno y no se envía a un servidor.
+
 ## Sitio web interactivo
 
 La página estática de [`index.html`](index.html) explica las seis dimensiones H6 y
@@ -109,10 +134,11 @@ enero–diciembre y con bits A–F, son `110001`, `110000`, `111000`, `011000`, 
 actual se resalta automáticamente. Estas correspondencias y los pesos de arista son
 exploratorios, no relaciones empíricas.
 
-La página también explora, como capa teórica distinta, el grafo H1–H12, sus matrices,
-razones adimensionales y símbolos de Schläfli. Compara los resúmenes de 2024-3 y 2025-1
-sin mezclarlos; deja claro que los registros son eventos, no mediciones de ocupación ni
-pruebas de causalidad. No requiere instalar paquetes.
+La página también explora, como capa teórica distinta, el grafo H1–H12, sus matrices y
+símbolos de Schläfli. El grafo permite mover nodos, ensayar relaciones y editar su
+matriz; estos cambios son escenarios, no estimaciones causales. La sección de datos ofrece
+plantillas de eventos y objetivos, más una revisión local de archivos CSV antes de
+trabajarlos en el cuaderno. No requiere instalar paquetes.
 
 Para publicarla en GitHub Pages desde este repositorio, abre **Settings → Pages** y
 selecciona **Deploy from a branch**, la rama `master` y la carpeta `/(root)`. Los cambios
@@ -135,19 +161,10 @@ GitHub asigne al repositorio.
   esa condición debe evaluarse, no darse por sentada.
 - Las analogías geométricas no sustituyen observaciones empíricas.
 
-## Esquema de datos sugerido
+## Primer lote recomendado
 
-Para adaptar el método a otro sistema, una tabla inicial puede incluir:
-
-| Campo | Significado |
-|---|---|
-| `system_id` | Sistema o caso estudiado |
-| `source`, `target` | Componentes relacionados |
-| `relation_type` | Dependencia, flujo, influencia, transición, etc. |
-| `evidence_type` | Observada, hipótesis, juicio experto o ejemplo sintético |
-| `value`, `unit`, `reference` | Magnitud y base de comparación, si aplica |
-| `state_from`, `state_to`, `period` | Observaciones para transiciones temporales |
-| `level` | Nivel o holón al que pertenece el elemento |
-
-El siguiente paso es definir, con un caso de estudio concreto, los estados observables,
-la cobertura temporal y las fuentes necesarias para completar y validar H6.
+Llena una copia de ambas plantillas con un periodo corto y una sola definición por métrica.
+Incluye al menos una dimensión de software y, si ya tienes una fuente adecuada, una humana;
+no fabriques valores faltantes. Con ese primer lote podemos acordar factores comparables,
+revisar objetivos y decidir si hay datos suficientes para una matriz de transición u otro
+modelo. El cuaderno no construirá un índice H6 global hasta definir las escalas y pesos.

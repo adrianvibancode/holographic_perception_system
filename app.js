@@ -11,7 +11,7 @@ const constructs = [
   { id: "TD", name: "Transformación digital", description: "Cambio sistémico que integra capacidades, procesos, datos y tecnología.", x: 815, y: 275 },
 ];
 
-const hypotheses = [
+const baselineHypotheses = [
   { id: "H1", source: "CC", target: "AT", sign: 1 },
   { id: "H2", source: "RC", target: "AT", sign: -1 },
   { id: "H3", source: "INF", target: "AT", sign: 1 },
@@ -25,6 +25,9 @@ const hypotheses = [
   { id: "H11", source: "CD", target: "TD", sign: 1 },
   { id: "H12", source: "ROB", target: "TD", sign: 1 },
 ];
+let hypotheses = baselineHypotheses.map((edge) => ({ ...edge }));
+let nextScenarioId = 13;
+let scenarioModified = false;
 
 const graph = document.querySelector("#systemGraph");
 const svgNamespace = "http://www.w3.org/2000/svg";
@@ -33,6 +36,12 @@ const activeNodeLabel = document.querySelector("#nodeName");
 const activeNodeCode = document.querySelector("#nodeCode");
 const activeNodeDescription = document.querySelector("#nodeDescription");
 const activeNodeConnections = document.querySelector("#nodeConnections");
+const graphFinding = document.querySelector("#graphFinding");
+const hypothesisStatus = document.querySelector("#hypothesisStatus");
+const defaultConstructPositions = new Map(constructs.map(({ id, x, y }) => [id, { x, y }]));
+let selectedNodeId = null;
+let graphDrag = null;
+let suppressGraphClick = false;
 
 function createSvgElement(tag, attributes = {}) {
   const element = document.createElementNS(svgNamespace, tag);
@@ -42,7 +51,37 @@ function createSvgElement(tag, attributes = {}) {
   return element;
 }
 
+function getGraphEdgeGeometry(hypothesis) {
+  const source = nodeById.get(hypothesis.source);
+  const target = nodeById.get(hypothesis.target);
+  if (source.id === target.id) {
+    return {
+      path: `M ${source.x - 14} ${source.y - 20} C ${source.x - 56} ${source.y - 82}, ${source.x + 56} ${source.y - 82}, ${source.x + 14} ${source.y - 20}`,
+      labelX: source.x,
+      labelY: source.y - 58,
+    };
+  }
+  const dx = target.x - source.x;
+  const dy = target.y - source.y;
+  const distance = Math.hypot(dx, dy) || 1;
+  const unitX = dx / distance;
+  const unitY = dy / distance;
+  const startX = source.x + unitX * 28;
+  const startY = source.y + unitY * 28;
+  const endX = target.x - unitX * 32;
+  const endY = target.y - unitY * 32;
+  return {
+    path: `M ${startX} ${startY} L ${endX} ${endY}`,
+    labelX: (startX + endX) / 2,
+    labelY: (startY + endY) / 2 - 5,
+  };
+}
+
 function renderGraph() {
+  const graphTitle = graph.querySelector("#graphTitle");
+  const graphDescription = graph.querySelector("#graphDescription");
+  graph.replaceChildren(graphTitle, graphDescription);
+
   const defs = createSvgElement("defs");
   const marker = createSvgElement("marker", {
     id: "graphArrow",
@@ -52,12 +91,6 @@ function renderGraph() {
     refY: "4",
     orient: "auto",
     markerUnits: "strokeWidth",
-  });
-  constructWeightMatrix.querySelectorAll("td[data-source]").forEach((cell) => {
-    const active = activeDay.state === "111111"
-      || (activeDimensions.has(h6Dimensions.findIndex(({ id }) => id === cell.dataset.source))
-        && activeDimensions.has(h6Dimensions.findIndex(({ id }) => id === cell.dataset.target)));
-    cell.classList.toggle("is-active", active);
   });
   marker.append(createSvgElement("path", { d: "M0,0 L8,4 L0,8 Z", fill: "#718b5f" }));
   const negativeMarker = createSvgElement("marker", {
@@ -75,29 +108,21 @@ function renderGraph() {
 
   const edgeLayer = createSvgElement("g", { "aria-hidden": "true" });
   for (const hypothesis of hypotheses) {
-    const source = nodeById.get(hypothesis.source);
-    const target = nodeById.get(hypothesis.target);
-    const dx = target.x - source.x;
-    const dy = target.y - source.y;
-    const distance = Math.hypot(dx, dy);
-    const unitX = dx / distance;
-    const unitY = dy / distance;
-    const startX = source.x + unitX * 28;
-    const startY = source.y + unitY * 28;
-    const endX = target.x - unitX * 32;
-    const endY = target.y - unitY * 32;
+    const geometry = getGraphEdgeGeometry(hypothesis);
     const path = createSvgElement("path", {
-      d: `M ${startX} ${startY} L ${endX} ${endY}`,
+      d: geometry.path,
       class: `edge ${hypothesis.sign < 0 ? "negative" : "positive"}`,
       "data-source": hypothesis.source,
       "data-target": hypothesis.target,
+      "data-hypothesis-id": hypothesis.id,
       "marker-end": `url(#${hypothesis.sign < 0 ? "graphArrowNegative" : "graphArrow"})`,
     });
     const label = createSvgElement("text", {
-      x: (startX + endX) / 2,
-      y: (startY + endY) / 2 - 5,
+      x: geometry.labelX,
+      y: geometry.labelY,
       class: "edge-label",
       "text-anchor": "middle",
+      "data-hypothesis-id": hypothesis.id,
     });
     label.textContent = hypothesis.id;
     edgeLayer.append(path, label);
@@ -111,34 +136,105 @@ function renderGraph() {
       transform: `translate(${node.x} ${node.y})`,
       tabindex: "0",
       role: "button",
-      "aria-label": `${node.id}: ${node.name}`,
+      "aria-label": `${node.id}: ${node.name}. Arrastra para mover o usa las flechas.`,
       "data-node": node.id,
     });
     const circle = createSvgElement("circle", { r: "25" });
     const label = createSvgElement("text", { y: "4" });
     label.textContent = node.id;
     group.append(circle, label);
-    group.addEventListener("click", () => selectNode(node.id));
+    group.addEventListener("pointerdown", (event) => {
+      if (event.button !== 0) return;
+      event.preventDefault();
+      const point = graph.createSVGPoint();
+      point.x = event.clientX;
+      point.y = event.clientY;
+      const location = point.matrixTransform(graph.getScreenCTM().inverse());
+      graphDrag = {
+        node,
+        pointerId: event.pointerId,
+        startX: location.x,
+        startY: location.y,
+        moved: false,
+      };
+      group.setPointerCapture(event.pointerId);
+    });
+    group.addEventListener("pointermove", (event) => {
+      if (!graphDrag || graphDrag.pointerId !== event.pointerId) return;
+      const point = graph.createSVGPoint();
+      point.x = event.clientX;
+      point.y = event.clientY;
+      const location = point.matrixTransform(graph.getScreenCTM().inverse());
+      if (Math.hypot(location.x - graphDrag.startX, location.y - graphDrag.startY) > 4) {
+        graphDrag.moved = true;
+      }
+      if (!graphDrag.moved) return;
+      node.x = Math.max(30, Math.min(870, location.x));
+      node.y = Math.max(30, Math.min(440, location.y));
+      group.setAttribute("transform", `translate(${node.x} ${node.y})`);
+      updateGraphEdges();
+    });
+    group.addEventListener("pointerup", (event) => {
+      if (!graphDrag || graphDrag.pointerId !== event.pointerId) return;
+      suppressGraphClick = graphDrag.moved;
+      graphDrag = null;
+      if (suppressGraphClick) {
+        window.setTimeout(() => { suppressGraphClick = false; }, 0);
+      }
+    });
+    group.addEventListener("pointercancel", () => { graphDrag = null; });
+    group.addEventListener("click", () => {
+      if (suppressGraphClick) {
+        suppressGraphClick = false;
+        return;
+      }
+      selectNode(node.id);
+    });
     group.addEventListener("keydown", (event) => {
       if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
         selectNode(node.id);
+      } else if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key)) {
+        event.preventDefault();
+        const offset = event.shiftKey ? 20 : 10;
+        node.x += event.key === "ArrowLeft" ? -offset : event.key === "ArrowRight" ? offset : 0;
+        node.y += event.key === "ArrowUp" ? -offset : event.key === "ArrowDown" ? offset : 0;
+        node.x = Math.max(30, Math.min(870, node.x));
+        node.y = Math.max(30, Math.min(440, node.y));
+        group.setAttribute("transform", `translate(${node.x} ${node.y})`);
+        updateGraphEdges();
       }
     });
     nodeLayer.append(group);
   }
   graph.append(nodeLayer);
+  if (selectedNodeId) selectNode(selectedNodeId);
+}
+
+function updateGraphEdges() {
+  for (const hypothesis of hypotheses) {
+    const geometry = getGraphEdgeGeometry(hypothesis);
+    const path = [...graph.querySelectorAll(".edge")]
+      .find((element) => element.dataset.hypothesisId === hypothesis.id);
+    const label = [...graph.querySelectorAll(".edge-label")]
+      .find((element) => element.dataset.hypothesisId === hypothesis.id);
+    if (!path || !label) continue;
+    path.setAttribute("d", geometry.path);
+    label.setAttribute("x", String(geometry.labelX));
+    label.setAttribute("y", String(geometry.labelY));
+  }
 }
 
 function selectNode(nodeId) {
   const node = nodeById.get(nodeId);
+  selectedNodeId = nodeId;
   const related = hypotheses.filter((edge) => edge.source === nodeId || edge.target === nodeId);
   const relatedIds = new Set(related.map((edge) => edge.id));
 
   activeNodeCode.textContent = `NODO / ${node.id}`;
   activeNodeLabel.textContent = node.name;
   activeNodeDescription.textContent = node.description;
-  activeNodeConnections.textContent = `${related.length} hipótesis`;
+  activeNodeConnections.textContent = `${related.length} relaciones`;
 
   graph.querySelectorAll(".graph-node").forEach((element) => {
     const isActive = element.getAttribute("data-node") === nodeId;
@@ -147,7 +243,7 @@ function selectNode(nodeId) {
     element.classList.toggle("is-muted", !isActive && !isConnected);
   });
   graph.querySelectorAll(".edge").forEach((element) => {
-    const isRelated = relatedIds.has(hypotheses.find((edge) => edge.source === element.dataset.source && edge.target === element.dataset.target)?.id);
+    const isRelated = relatedIds.has(element.dataset.hypothesisId);
     element.classList.toggle("is-highlighted", isRelated);
     element.classList.toggle("is-muted", !isRelated);
   });
@@ -155,11 +251,34 @@ function selectNode(nodeId) {
 
 const matrixTable = document.querySelector("#matrixTable");
 const matrixExplainer = document.querySelector("#matrixExplainer");
+const matrixShapeCheck = document.querySelector("#matrixShapeCheck");
+const matrixEdgeCheck = document.querySelector("#matrixEdgeCheck");
+const matrixLoopCheck = document.querySelector("#matrixLoopCheck");
+const matrixReciprocalCheck = document.querySelector("#matrixReciprocalCheck");
+const hypothesisForm = document.querySelector("#hypothesisForm");
+const hypothesisSource = document.querySelector("#hypothesisSource");
+const hypothesisTarget = document.querySelector("#hypothesisTarget");
+const hypothesisSign = document.querySelector("#hypothesisSign");
 let matrixMode = "adjacency";
 
+function updateMatrixChecks() {
+  const loopCount = hypotheses.filter((edge) => edge.source === edge.target).length;
+  const reciprocalCount = hypotheses.filter((edge) =>
+    hypotheses.some((other) => other.source === edge.target && other.target === edge.source)) / 2;
+  const positiveCount = hypotheses.filter((edge) => edge.sign > 0).length;
+  const negativeCount = hypotheses.length - positiveCount;
+
+  matrixShapeCheck.textContent = `Forma: ${constructs.length} × ${constructs.length} · mismo conjunto de nodos`;
+  matrixEdgeCheck.textContent = `Relaciones: ${hypotheses.length} (${positiveCount} + / ${negativeCount} −)`;
+  matrixLoopCheck.textContent = loopCount === 0
+    ? "Diagonal: sin autoenlaces"
+    : `Diagonal: ${loopCount} autoenlace${loopCount === 1 ? "" : "s"}`;
+  matrixReciprocalCheck.textContent = `Reciprocidad: ${reciprocalCount} par${reciprocalCount === 1 ? "" : "es"}`;
+  graphFinding.textContent = `${scenarioModified ? "Escenario local" : "Base de tesis"} · ${constructs.length} nodos · ${hypotheses.length} hipótesis · ${negativeCount} signo${negativeCount === 1 ? "" : "s"} negativo${negativeCount === 1 ? "" : "s"}`;
+}
+
 function renderMatrix() {
-  const adjacency = new Map(hypotheses.map((edge) => [`${edge.source}:${edge.target}`, 1]));
-  const signs = new Map(hypotheses.map((edge) => [`${edge.source}:${edge.target}`, edge.sign]));
+  const relationships = new Map(hypotheses.map((edge) => [`${edge.source}:${edge.target}`, edge.sign]));
   const tableHead = document.createElement("thead");
   const headerRow = document.createElement("tr");
   const corner = document.createElement("th");
@@ -187,13 +306,24 @@ function renderMatrix() {
 
     for (const target of constructs) {
       const key = `${source.id}:${target.id}`;
-      const value = matrixMode === "adjacency" ? adjacency.get(key) ?? 0 : signs.get(key) ?? 0;
+      const sign = relationships.get(key) ?? 0;
+      const value = matrixMode === "adjacency" ? Number(sign !== 0) : sign;
       const cell = document.createElement("td");
-      cell.textContent = matrixMode === "adjacency" ? String(value) : value > 0 ? "+1" : String(value);
+      const editor = document.createElement("button");
+      editor.type = "button";
+      editor.className = "matrix-cell-editor";
+      editor.textContent = matrixMode === "adjacency" ? String(value) : value > 0 ? "+1" : String(value);
+      editor.setAttribute("aria-label", `${source.id} hacia ${target.id}: ${value}. Activar para editar`);
+      editor.addEventListener("click", () => {
+        const nextSign = matrixMode === "adjacency"
+          ? sign === 0 ? 1 : 0
+          : sign === 0 ? 1 : sign > 0 ? -1 : 0;
+        setScenarioRelationship(source.id, target.id, nextSign);
+      });
       cell.classList.toggle("is-empty", value === 0);
       cell.classList.toggle("is-positive", value > 0);
       cell.classList.toggle("is-negative", value < 0);
-      cell.setAttribute("aria-label", `${source.id} hacia ${target.id}: ${value}`);
+      cell.append(editor);
       row.append(cell);
     }
     tableBody.append(row);
@@ -201,9 +331,70 @@ function renderMatrix() {
 
   matrixTable.replaceChildren(tableHead, tableBody);
   matrixExplainer.textContent = matrixMode === "adjacency"
-    ? "A[i,j] = 1 indica una arista desde el origen i hacia el destino j; 0 indica que no hay una relación propuesta en esta estructura."
-    : "S[i,j] expresa el signo propuesto para la relación i → j: +1, −1 o 0 si no aparece una arista.";
+    ? "A[i,j] = 1 indica una relación desde i hacia j. Pulsa una celda para alternar 0/1 y actualizar la red."
+    : "S[i,j] expresa el signo de i → j. Pulsa una celda para recorrer 0 → +1 → −1 → 0.";
+  updateMatrixChecks();
 }
+
+function setScenarioRelationship(source, target, sign) {
+  const existingIndex = hypotheses.findIndex((edge) => edge.source === source && edge.target === target);
+  if (existingIndex >= 0 && sign === 0) {
+    hypotheses.splice(existingIndex, 1);
+  } else if (existingIndex >= 0) {
+    hypotheses[existingIndex].sign = sign;
+  } else if (sign !== 0) {
+    hypotheses.push({ id: `E${nextScenarioId}`, source, target, sign });
+    nextScenarioId += 1;
+  }
+  scenarioModified = true;
+  renderGraph();
+  renderMatrix();
+  selectNode(source);
+  hypothesisStatus.textContent = `Escenario actualizado: ${source} → ${target} ${sign > 0 ? "(+1)" : sign < 0 ? "(−1)" : "eliminada"}.`;
+}
+
+function populateHypothesisSelect(select) {
+  for (const node of constructs) {
+    const option = document.createElement("option");
+    option.value = node.id;
+    option.textContent = `${node.id} · ${node.name}`;
+    select.append(option);
+  }
+}
+
+populateHypothesisSelect(hypothesisSource);
+populateHypothesisSelect(hypothesisTarget);
+hypothesisTarget.value = "AT";
+
+hypothesisForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const source = hypothesisSource.value;
+  const target = hypothesisTarget.value;
+  if (source === target) {
+    hypothesisStatus.textContent = "Elige nodos distintos: el modelo no admite autoenlaces en este ensayo.";
+    hypothesisTarget.focus();
+    return;
+  }
+  if (hypotheses.some((edge) => edge.source === source && edge.target === target)) {
+    hypothesisStatus.textContent = `Ya existe ${source} → ${target}. Edita su celda en la matriz para cambiar el signo o retirarla.`;
+    return;
+  }
+  setScenarioRelationship(source, target, Number(hypothesisSign.value));
+});
+
+document.querySelector("#graphResetButton").addEventListener("click", () => {
+  hypotheses = baselineHypotheses.map((edge) => ({ ...edge }));
+  nextScenarioId = 13;
+  scenarioModified = false;
+  for (const node of constructs) {
+    const position = defaultConstructPositions.get(node.id);
+    node.x = position.x;
+    node.y = position.y;
+  }
+  renderGraph();
+  renderMatrix();
+  hypothesisStatus.textContent = "Red restaurada: 10 constructos y 12 hipótesis originales.";
+});
 
 document.querySelectorAll(".matrix-mode").forEach((button) => {
   button.addEventListener("click", () => {
@@ -217,45 +408,299 @@ document.querySelectorAll(".matrix-mode").forEach((button) => {
   });
 });
 
-const ratioValue = document.querySelector("#ratioValue");
-const ratioReference = document.querySelector("#ratioReference");
-const ratioUnit = document.querySelector("#ratioUnit");
-const ratioOutput = document.querySelector("#ratioOutput");
-const ratioEquation = document.querySelector("#ratioEquation");
-const ratioMessage = document.querySelector("#ratioMessage");
-const ratioBar = document.querySelector("#ratioBar");
+const csvTemplates = {
+  events: [
+    "event_id", "timestamp", "period", "dimension", "event_type", "source",
+    "actor_scope", "objective_id", "metric", "value", "unit", "case_id",
+    "state_from", "state_to", "evidence_ref", "notes",
+  ],
+  objectives: [
+    "objective_id", "dimension", "objective", "acceptance_criteria", "metric",
+    "baseline", "target", "unit", "direction", "period", "start_date",
+    "due_date", "status", "evidence_ref",
+  ],
+};
 
-function updateRatio() {
-  const value = Number(ratioValue.value);
-  const reference = Number(ratioReference.value);
-  const hasValues = ratioValue.value.trim() !== "" && ratioReference.value.trim() !== "";
-  if (!hasValues || !Number.isFinite(value) || !Number.isFinite(reference) || reference === 0) {
-    ratioOutput.textContent = "—";
-    ratioEquation.textContent = "Revisa los valores y usa una referencia distinta de cero.";
-    ratioMessage.textContent = "No se puede calcular una razón con estos valores.";
-    ratioMessage.classList.add("is-error");
-    ratioBar.style.width = "0%";
-    return;
-  }
-
-  const ratio = value / reference;
-  if (!Number.isFinite(ratio)) {
-    ratioOutput.textContent = "—";
-    ratioEquation.textContent = "La razón queda fuera del rango numérico.";
-    ratioMessage.textContent = "Usa valores cuya división produzca un resultado finito.";
-    ratioMessage.classList.add("is-error");
-    ratioBar.style.width = "0%";
-    return;
-  }
-
-  ratioOutput.textContent = new Intl.NumberFormat("es-MX", { maximumFractionDigits: 3 }).format(ratio);
-  ratioEquation.textContent = `${ratioValue.value} ${ratioUnit.value} ÷ ${ratioReference.value} ${ratioUnit.value}`;
-  ratioMessage.textContent = "Una razón sin unidades; su interpretación depende de la referencia elegida.";
-  ratioMessage.classList.remove("is-error");
-  ratioBar.style.width = `${Math.max(0, Math.min(100, ratio * 100))}%`;
+function downloadCsvTemplate(filename, headers) {
+  const blob = new Blob([`${headers.join(",")}\r\n`], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  URL.revokeObjectURL(url);
 }
 
-[ratioValue, ratioReference, ratioUnit].forEach((input) => input.addEventListener("input", updateRatio));
+document.querySelector("#downloadEventsCsv").addEventListener("click", () => {
+  downloadCsvTemplate("meta-eventos.csv", csvTemplates.events);
+});
+document.querySelector("#downloadObjectivesCsv").addEventListener("click", () => {
+  downloadCsvTemplate("meta-objetivos.csv", csvTemplates.objectives);
+});
+
+function parseCsv(text) {
+  const rows = [];
+  let row = [];
+  let field = "";
+  let insideQuotes = false;
+  const source = text.replace(/^\uFEFF/, "");
+
+  for (let index = 0; index < source.length; index += 1) {
+    const character = source[index];
+    if (insideQuotes) {
+      if (character === '"' && source[index + 1] === '"') {
+        field += '"';
+        index += 1;
+      } else if (character === '"') {
+        insideQuotes = false;
+      } else {
+        field += character;
+      }
+    } else if (character === '"' && field === "") {
+      insideQuotes = true;
+    } else if (character === ",") {
+      row.push(field);
+      field = "";
+    } else if (character === "\n" || character === "\r") {
+      row.push(field);
+      if (row.some((cell) => cell.trim() !== "")) rows.push(row);
+      row = [];
+      field = "";
+      if (character === "\r" && source[index + 1] === "\n") index += 1;
+    } else if (character === '"') {
+      throw new Error("Hay una comilla sin escapar en el CSV.");
+    } else {
+      field += character;
+    }
+  }
+  if (insideQuotes) throw new Error("Hay un campo de texto que abre comillas y no las cierra.");
+  row.push(field);
+  if (row.some((cell) => cell.trim() !== "")) rows.push(row);
+  if (rows.length === 0) throw new Error("El archivo está vacío.");
+
+  const headers = rows.shift().map((header) => header.trim().toLowerCase());
+  if (headers.some((header) => header === "") || new Set(headers).size !== headers.length) {
+    throw new Error("Los encabezados deben ser únicos y no pueden estar vacíos.");
+  }
+  const records = rows.map((cells, index) => {
+    if (cells.length !== headers.length) {
+      throw new Error(`La fila ${index + 2} tiene ${cells.length} campos; se esperaban ${headers.length}.`);
+    }
+    return Object.fromEntries(headers.map((header, column) => [header, cells[column].trim()]));
+  });
+  return { headers, records };
+}
+
+const eventRequiredHeaders = ["event_id", "timestamp", "period", "dimension", "event_type", "source", "actor_scope"];
+const objectiveRequiredHeaders = ["objective_id", "dimension", "objective", "acceptance_criteria", "status"];
+const allowedDimensions = new Set(["A", "B", "C", "D", "E", "F", "T"]);
+
+function validateCsvRecords(kind, headers, records) {
+  const required = kind === "events" ? eventRequiredHeaders : objectiveRequiredHeaders;
+  const missing = required.filter((header) => !headers.includes(header));
+  if (missing.length > 0) {
+    return [`Faltan columnas requeridas: ${missing.join(", ")}.`];
+  }
+
+  const issues = [];
+  const ids = new Set();
+  records.forEach((record, index) => {
+    const rowNumber = index + 2;
+    const id = record[kind === "events" ? "event_id" : "objective_id"];
+    if (!id) issues.push(`Fila ${rowNumber}: falta el identificador.`);
+    else if (ids.has(id)) issues.push(`Fila ${rowNumber}: identificador duplicado (${id}).`);
+    ids.add(id);
+
+    if (!allowedDimensions.has(record.dimension.toUpperCase())) {
+      issues.push(`Fila ${rowNumber}: dimension debe ser A–F o T (transversal).`);
+    }
+
+    if (kind === "events") {
+      if (!record.timestamp || !Number.isFinite(Date.parse(record.timestamp))) {
+        issues.push(`Fila ${rowNumber}: timestamp no es una fecha reconocible.`);
+      }
+      if (!record.period || !record.event_type || !record.source || !record.actor_scope) {
+        issues.push(`Fila ${rowNumber}: period, event_type, source y actor_scope son obligatorios.`);
+      }
+      if (record.value !== "" && (!Number.isFinite(Number(record.value)) || !record.metric || !record.unit)) {
+        issues.push(`Fila ${rowNumber}: una medida numérica necesita metric y unit.`);
+      }
+      if ((record.state_from === "") !== (record.state_to === "")) {
+        issues.push(`Fila ${rowNumber}: state_from y state_to deben venir juntos o quedar vacíos.`);
+      }
+    } else {
+      if (!record.objective || !record.acceptance_criteria) {
+        issues.push(`Fila ${rowNumber}: define un objetivo y su criterio de aceptación.`);
+      }
+      if (!["planned", "in_progress", "verified", "blocked"].includes(record.status)) {
+        issues.push(`Fila ${rowNumber}: status debe ser planned, in_progress, verified o blocked.`);
+      }
+      if (record.status === "verified" && !record.evidence_ref) {
+        issues.push(`Fila ${rowNumber}: un objetivo verified requiere evidence_ref.`);
+      }
+      const hasBaseline = record.baseline !== undefined && record.baseline !== "";
+      const hasTarget = record.target !== undefined && record.target !== "";
+      if (hasBaseline !== hasTarget) {
+        issues.push(`Fila ${rowNumber}: baseline y target deben definirse juntos.`);
+      } else if (hasBaseline && (!Number.isFinite(Number(record.baseline)) || !Number.isFinite(Number(record.target)) || !record.unit || !record.metric)) {
+        issues.push(`Fila ${rowNumber}: baseline y target requieren números finitos, metric y unit.`);
+      } else if (hasBaseline && !["higher_is_better", "lower_is_better", "qualitative"].includes(record.direction)) {
+        issues.push(`Fila ${rowNumber}: define direction para interpretar la meta.`);
+      }
+    }
+  });
+  return issues;
+}
+
+function previewCsvFile(fileInput, kind, statusElement, headElement, bodyElement) {
+  fileInput.addEventListener("change", async () => {
+    const file = fileInput.files[0];
+    if (!file) return;
+    try {
+      const { headers, records } = parseCsv(await file.text());
+      const issues = validateCsvRecords(kind, headers, records);
+      const preferredColumns = kind === "events"
+        ? ["event_id", "timestamp", "dimension", "event_type", "source", "objective_id"]
+        : ["objective_id", "dimension", "objective", "status", "evidence_ref"];
+      const columns = preferredColumns.filter((column) => headers.includes(column));
+      headElement.replaceChildren();
+      bodyElement.replaceChildren();
+      const headerRow = document.createElement("tr");
+      columns.forEach((column) => {
+        const cell = document.createElement("th");
+        cell.scope = "col";
+        cell.textContent = column;
+        headerRow.append(cell);
+      });
+      headElement.append(headerRow);
+      records.slice(0, 5).forEach((record) => {
+        const row = document.createElement("tr");
+        columns.forEach((column) => {
+          const cell = document.createElement("td");
+          cell.textContent = record[column] || "—";
+          row.append(cell);
+        });
+        bodyElement.append(row);
+      });
+      statusElement.classList.toggle("is-error", issues.length > 0);
+      statusElement.textContent = issues.length > 0
+        ? `${file.name}: ${records.length} filas; ${issues.length} problema(s). ${issues.slice(0, 3).join(" ")}`
+        : `${file.name}: ${records.length} fila(s) válida(s) para una primera revisión. Datos leídos solo en esta página; no se envían ni guardan.`;
+    } catch (error) {
+      statusElement.classList.add("is-error");
+      statusElement.textContent = `No se pudo revisar ${file.name}: ${error.message}`;
+      headElement.replaceChildren();
+      bodyElement.replaceChildren();
+    }
+  });
+}
+
+previewCsvFile(
+  document.querySelector("#eventsCsvFile"),
+  "events",
+  document.querySelector("#eventsCsvStatus"),
+  document.querySelector("#eventsCsvHead"),
+  document.querySelector("#eventsCsvPreview"),
+);
+previewCsvFile(
+  document.querySelector("#objectivesCsvFile"),
+  "objectives",
+  document.querySelector("#objectivesCsvStatus"),
+  document.querySelector("#objectivesCsvHead"),
+  document.querySelector("#objectivesCsvPreview"),
+);
+
+const heroArt = document.querySelector("#heroArt");
+const heroComponentStatus = document.querySelector("#heroComponentStatus");
+const heroCoreSymbol = document.querySelector("#heroCoreSymbol");
+const heroCoreLabel = document.querySelector("#heroCoreLabel");
+const heroComponentNames = {
+  V: { name: "Componentes", description: "Elementos o partes que forman el sistema." },
+  E: { name: "Relaciones", description: "Vínculos dirigidos, flujos o dependencias." },
+  X: { name: "Variables", description: "Magnitudes y observaciones asociadas." },
+  S: { name: "Estados", description: "Configuraciones posibles a través del tiempo." },
+  L: { name: "Niveles", description: "Escalas y holones que contienen otros sistemas." },
+  B: { name: "Frontera", description: "Contexto, límites y entorno del análisis." },
+};
+let heroDrag = null;
+let suppressedHeroNode = null;
+
+function selectHeroComponent(code, button) {
+  const component = heroComponentNames[code];
+  heroCoreSymbol.textContent = code;
+  heroCoreLabel.textContent = component.name.toUpperCase();
+  heroComponentStatus.textContent = `${code} · ${component.name}: ${component.description}`;
+  heroArt.querySelectorAll(".orbit-node").forEach((node) => {
+    node.classList.toggle("is-selected", node === button);
+    node.setAttribute("aria-pressed", String(node === button));
+  });
+  document.querySelectorAll(".concept-card").forEach((card) => {
+    card.classList.toggle("is-selected", card.dataset.component === code);
+  });
+}
+
+heroArt.querySelectorAll(".orbit-node").forEach((button) => {
+  button.setAttribute("aria-pressed", "false");
+  button.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    const artBounds = heroArt.getBoundingClientRect();
+    const nodeBounds = button.getBoundingClientRect();
+    heroDrag = {
+      button,
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      left: nodeBounds.left - artBounds.left,
+      top: nodeBounds.top - artBounds.top,
+      moved: false,
+    };
+    button.setPointerCapture(event.pointerId);
+  });
+  button.addEventListener("pointermove", (event) => {
+    if (!heroDrag || heroDrag.button !== button || heroDrag.pointerId !== event.pointerId) return;
+    const dx = event.clientX - heroDrag.startX;
+    const dy = event.clientY - heroDrag.startY;
+    if (Math.hypot(dx, dy) > 4) heroDrag.moved = true;
+    if (!heroDrag.moved) return;
+    const artBounds = heroArt.getBoundingClientRect();
+    const nodeBounds = button.getBoundingClientRect();
+    const left = Math.max(0, Math.min(artBounds.width - nodeBounds.width, heroDrag.left + dx));
+    const top = Math.max(0, Math.min(artBounds.height - nodeBounds.height, heroDrag.top + dy));
+    button.style.left = `${(left / artBounds.width) * 100}%`;
+    button.style.top = `${(top / artBounds.height) * 100}%`;
+    button.style.right = "auto";
+    button.style.bottom = "auto";
+  });
+  button.addEventListener("pointerup", (event) => {
+    if (!heroDrag || heroDrag.button !== button || heroDrag.pointerId !== event.pointerId) return;
+    if (heroDrag.moved) {
+      suppressedHeroNode = button;
+      window.setTimeout(() => { suppressedHeroNode = null; }, 0);
+    }
+    heroDrag = null;
+  });
+  button.addEventListener("pointercancel", () => { heroDrag = null; });
+  button.addEventListener("click", () => {
+    if (suppressedHeroNode === button) {
+      suppressedHeroNode = null;
+      return;
+    }
+    selectHeroComponent(button.dataset.heroComponent, button);
+  });
+});
+
+document.querySelector("#heroResetButton").addEventListener("click", () => {
+  heroArt.querySelectorAll(".orbit-node").forEach((button) => {
+    ["left", "right", "top", "bottom"].forEach((property) => button.style.removeProperty(property));
+    button.classList.remove("is-selected");
+    button.setAttribute("aria-pressed", "false");
+  });
+  document.querySelectorAll(".concept-card").forEach((card) => card.classList.remove("is-selected"));
+  heroCoreSymbol.textContent = "M";
+  heroCoreLabel.textContent = "SISTEMA";
+  heroComponentStatus.textContent = "Arrastra los componentes de la figura o actívalos para leer su función.";
+});
 
 const h6Dimensions = [
   { id: "A", name: "Arquitectura e infraestructura", color: "#ff6d1e" },
@@ -1732,5 +2177,4 @@ renderMonthGraph();
 renderMonthlyActivationMatrix();
 updateCubeMonthDetail();
 renderCuboctahedron();
-updateRatio();
 renderSchlafli();
