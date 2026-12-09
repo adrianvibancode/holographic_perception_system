@@ -89,11 +89,25 @@ jerarquía temporal son propuestas de modelado, no constructos o transiciones va
 ## Sitio web interactivo
 
 La página estática de [`index.html`](index.html) explica las seis dimensiones H6 y
-muestra la semana como siete nodos diarios que resumen los 14 periodos día/noche. Las
-horas y conectores copian provisionalmente la referencia visual; no son observaciones.
-El modelo mensual permite alternar entre cuatro y cinco semanas, y el año entre una vista
-2D con agrupación H6 propuesta y el cuboctaedro 3D, que se puede rotar arrastrando o con
-el teclado. Estas correspondencias son exploratorias, no relaciones empíricas.
+recorre una secuencia exploratoria de siete estados diarios con vectores binarios en
+orden A–F. El domingo activa la arista A–F (`100001`) y enlaza visualmente el domingo
+con B; el ciclo de constructos es A–B–C–D–E–F–A. Las etiquetas 00:00 a 60:00 son cortes
+relativos de doce horas (A=00:00, C=24:00), no horas observadas. El reloj local destaca
+el día y el corte actuales. Un cuboctaedro sociotécnico independiente muestra A–C como
+software y D–F como aspectos humanos; sus pesos se transcriben del boceto y siguen
+siendo ilustrativos.
+La fase lunar y sus sugerencias se calculan aproximadamente y se ofrecen como guía
+simbólica, no como evidencia de productividad.
+
+El modelo mensual permite alternar entre cuatro y cinco semanas, y el cuboctaedro anual
+entre una vista 2D con agrupación H6 propuesta y una vista 3D. Los días y constructos
+de la red semanal se pueden arrastrar y su distribución se puede restablecer. En la vista
+anual, los doce meses recorren vértices vecinos del cuboctaedro; la vista 2D destaca sus
+constructos activos y la matriz permite seleccionar un mes. Los vectores, en orden
+enero–diciembre y con bits A–F, son `110001`, `110000`, `111000`, `011000`, `011100`,
+`001100`, `001110`, `000110`, `000111`, `000011`, `100011` y `100001`. El mes local
+actual se resalta automáticamente. Estas correspondencias y los pesos de arista son
+exploratorios, no relaciones empíricas.
 
 La página también explora, como capa teórica distinta, el grafo H1–H12, sus matrices,
 razones adimensionales y símbolos de Schläfli. Compara los resúmenes de 2024-3 y 2025-1

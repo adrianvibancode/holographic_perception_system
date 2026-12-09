@@ -1249,12 +1249,28 @@ p {
   height: auto;
   margin: 1rem 0 0.5rem;
   overflow: visible;
+  touch-action: pan-y;
 }
 
 .week-cycle-edge {
   stroke: #50534f;
   stroke-width: 4;
   stroke-linecap: round;
+}
+
+.week-construct-edge {
+  stroke: #7b8b80;
+  stroke-width: 3;
+  stroke-dasharray: 4 5;
+  opacity: 0.18;
+  transition: opacity 180ms ease, stroke 180ms ease, stroke-width 180ms ease;
+}
+
+.week-construct-edge.is-active {
+  stroke: var(--lime);
+  stroke-width: var(--edge-width, 4px);
+  stroke-dasharray: none;
+  opacity: 0.9;
 }
 
 .week-dimension-edge {
@@ -1279,7 +1295,18 @@ p {
 }
 
 .week-day-node {
-  cursor: pointer;
+  cursor: grab;
+  touch-action: none;
+}
+
+.week-day-node:active,
+.week-dimension-node:active {
+  cursor: grabbing;
+}
+
+.week-dimension-node {
+  cursor: grab;
+  touch-action: none;
 }
 
 .week-day-tag {
@@ -1317,6 +1344,16 @@ p {
   filter: drop-shadow(0 0 7px var(--node-color));
 }
 
+.week-day-node.is-today:not(.is-active) .week-day-circle {
+  stroke: #ffd166;
+  stroke-width: 4;
+  stroke-dasharray: 4 3;
+}
+
+.week-day-node.is-today .week-day-tag {
+  fill: #3a321b;
+}
+
 .week-dimension-circle {
   fill: var(--node-color);
   stroke: #15201b;
@@ -1337,6 +1374,59 @@ p {
   stroke: #fff;
   stroke-width: 4;
   filter: drop-shadow(0 0 8px var(--node-color));
+}
+
+.week-dimension-node.is-current-hour .week-dimension-circle {
+  stroke: #ffd166;
+  stroke-width: 5;
+  stroke-dasharray: 3 2;
+  filter: drop-shadow(0 0 8px #ffd166);
+}
+
+.week-dimension-node.is-current-hour .week-construct-hour {
+  fill: #ffd166;
+}
+
+.week-dimension-node.is-focused .week-dimension-circle,
+.week-dimension-node:focus-visible .week-dimension-circle {
+  stroke: #ffd166;
+  stroke-width: 5;
+  filter: drop-shadow(0 0 8px #ffd166);
+}
+
+.week-dimension-node.is-focused .week-construct-hour {
+  fill: #ffd166;
+}
+
+.weekly-interaction-hint {
+  margin: 0.2rem 0 0.7rem;
+  color: #9ca89f;
+  font-size: 0.62rem;
+}
+
+.week-construct-hour {
+  fill: #c4d2bf;
+  font-family: var(--sans);
+  font-size: 9px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.local-clock {
+  margin: 0.8rem 0 0;
+  color: #aab5ac;
+  font-size: 0.67rem;
+}
+
+.local-clock time {
+  color: var(--lime);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.local-clock span {
+  color: #d3dbd1;
+  text-transform: capitalize;
 }
 
 .simulation-controls {
@@ -1485,6 +1575,15 @@ p {
   background: var(--node-color);
 }
 
+.week-planner-day.is-today i {
+  outline: 2px solid #ffd166;
+  outline-offset: 2px;
+}
+
+.week-planner-day.is-today span {
+  color: #ffd166;
+}
+
 .week-planner-day span {
   font-size: 0.67rem;
 }
@@ -1524,6 +1623,298 @@ p {
   font-family: var(--serif);
   font-size: 0.8rem;
   font-weight: 400;
+}
+
+.moon-card {
+  margin-top: 1.2rem;
+  padding: 1rem;
+  border: 1px solid #435149;
+  background: #111915;
+}
+
+.moon-card .card-index {
+  color: #a0b58a;
+}
+
+.moon-card h4 {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0.55rem 0;
+  color: #f0f2e9;
+  font-family: var(--serif);
+  font-size: 1.2rem;
+  font-weight: 400;
+}
+
+#moonGlyph {
+  color: #f1d38a;
+  font-family: var(--sans);
+}
+
+.moon-illumination,
+.moon-recommendation {
+  margin: 0.35rem 0;
+  color: #cbd4ca;
+  font-size: 0.7rem;
+}
+
+.moon-card small,
+.construct-state-matrix small {
+  display: block;
+  margin-top: 0.65rem;
+  color: #9ba89e;
+  font-size: 0.61rem;
+  line-height: 1.5;
+}
+
+.construct-cube-card {
+  display: grid;
+  grid-template-columns: minmax(240px, 0.7fr) minmax(0, 1fr);
+  gap: 0.8rem 1.5rem;
+  margin-top: 1rem;
+  padding: clamp(1.3rem, 3vw, 2rem);
+  border: 1px solid #39443d;
+  background: #17201c;
+}
+
+.construct-cube-copy h3 {
+  margin: 0.5rem 0 0.7rem;
+  color: #f0f2e9;
+  font-family: var(--serif);
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
+  font-weight: 400;
+  line-height: 1.05;
+}
+
+.construct-cube-copy h3 em {
+  color: var(--lime);
+}
+
+.construct-cube-copy > p:not(.card-index),
+.construct-cube-hint {
+  color: #aab5ac;
+  font-size: 0.7rem;
+  line-height: 1.65;
+}
+
+.construct-groups {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 1rem;
+}
+
+.construct-groups p {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  margin: 0;
+  color: #cbd4ca;
+  font-size: 0.66rem;
+}
+
+.construct-group-dot {
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  flex: 0 0 auto;
+  border-radius: 50%;
+}
+
+.construct-group-dot.software {
+  background: #74c8ee;
+}
+
+.construct-group-dot.human {
+  background: #e4a4d5;
+}
+
+.construct-cube-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-top: 1rem;
+}
+
+#constructCubeFocus {
+  color: var(--lime);
+  font-size: 0.65rem;
+}
+
+.construct-cube-hint {
+  margin: 0.4rem 0 0;
+}
+
+.construct-cube-visual {
+  min-width: 0;
+}
+
+#constructCuboctahedron {
+  display: block;
+  width: 100%;
+  max-height: 360px;
+  touch-action: none;
+  cursor: grab;
+}
+
+#constructCuboctahedron:active {
+  cursor: grabbing;
+}
+
+.construct-cube-shell-edge {
+  stroke: #56665c;
+  stroke-width: 1.5;
+  opacity: 0.65;
+}
+
+.construct-triangle {
+  fill: none;
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+  opacity: 0.65;
+}
+
+.construct-triangle.software {
+  stroke: #74c8ee;
+}
+
+.construct-triangle.human {
+  stroke: #e4a4d5;
+}
+
+.construct-cube-edge {
+  stroke: #718b5f;
+  stroke-width: 2;
+  opacity: 0.12;
+  transition: opacity 180ms ease, stroke 180ms ease, stroke-width 180ms ease;
+}
+
+.construct-cube-edge.is-active {
+  stroke: var(--lime);
+  stroke-width: var(--edge-width, 4px);
+  opacity: 0.9;
+}
+
+.construct-cube-edge.is-focused {
+  stroke: #f1d38a;
+  stroke-width: 5;
+  opacity: 1;
+}
+
+.construct-cube-neutral-node {
+  fill: #728078;
+}
+
+.construct-cube-node {
+  cursor: pointer;
+  outline: none;
+}
+
+.construct-cube-node circle {
+  fill: var(--node-color);
+  stroke: #15201b;
+  stroke-width: 2;
+  transition: stroke 180ms ease, stroke-width 180ms ease, filter 180ms ease;
+}
+
+.construct-cube-node text {
+  fill: #101713;
+  font-family: var(--serif);
+  font-size: 12px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+.construct-cube-node.is-active circle,
+.construct-cube-node.is-focused circle,
+.construct-cube-node:focus-visible circle {
+  stroke: #fff;
+  stroke-width: 4;
+  filter: drop-shadow(0 0 7px var(--node-color));
+}
+
+.construct-state-matrix {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid #35413a;
+}
+
+.construct-state-matrix h4 {
+  margin: 0.35rem 0 0.7rem;
+  color: #e8eee6;
+  font-family: var(--serif);
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.construct-state-rows {
+  display: grid;
+  gap: 0.2rem;
+  font-family: var(--mono);
+  font-size: 0.66rem;
+}
+
+.construct-state-row {
+  display: grid;
+  grid-template-columns: 3.8rem 1fr 2rem;
+  gap: 0.4rem;
+  padding: 0.22rem 0.35rem;
+  color: #aab5ac;
+  transition: background 180ms ease, color 180ms ease;
+}
+
+.construct-state-row [role="cell"] {
+  letter-spacing: 0.35em;
+}
+
+.construct-state-row [role="cell"]:last-child {
+  color: #b6c4a8;
+  letter-spacing: normal;
+  text-align: right;
+}
+
+.construct-state-row.is-active {
+  background: #354431;
+  color: #f0f2e9;
+}
+
+.construct-state-row.is-today:not(.is-active) {
+  outline: 1px dashed #ffd166;
+}
+
+.construct-weight-scroll {
+  overflow-x: auto;
+}
+
+.construct-weight-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  text-align: center;
+}
+
+.construct-weight-table th,
+.construct-weight-table td {
+  min-width: 1.65rem;
+  padding: 0.3rem;
+  border: 1px solid #35413a;
+  color: #aab5ac;
+}
+
+.construct-weight-table th {
+  color: #e2e8df;
+}
+
+.construct-weight-table td.is-active {
+  background: #354431;
+  color: var(--lime);
 }
 
 .month-model-card {
@@ -1921,6 +2312,11 @@ p {
   cursor: grabbing;
 }
 
+#annualCuboctahedron:not(.is-rotatable) {
+  touch-action: pan-y;
+  cursor: default;
+}
+
 #annualCuboctahedron .cube-edge {
   stroke: #91a28a;
   stroke-width: 1.5;
@@ -1932,8 +2328,8 @@ p {
 }
 
 #annualCuboctahedron .cube-edge.is-highlighted {
-  stroke: #719260;
-  stroke-width: 3;
+  stroke: #3b9a58;
+  stroke-width: 3.2;
 }
 
 #annualCuboctahedron .cube-node {
@@ -1959,7 +2355,18 @@ p {
 
 #annualCuboctahedron .cube-node.is-active circle,
 #annualCuboctahedron .cube-node:hover circle {
-  fill: var(--lime);
+  fill: #a9d862;
+  stroke: #315a3b;
+  stroke-width: 2.5;
+}
+
+#annualCuboctahedron .cube-node.is-today:not(.is-active) circle {
+  stroke: #d58427;
+  stroke-width: 3;
+}
+
+#annualCuboctahedron .cube-node.is-active text {
+  fill: #1b2b1d;
 }
 
 #annualCuboctahedron .cube-node.is-muted {
@@ -1967,15 +2374,28 @@ p {
 }
 
 .cube-dimension-link {
-  stroke: #315a60;
-  stroke-width: 1.4;
-  opacity: 0.65;
+  stroke: #62bb70;
+  stroke-width: 2.2;
+  stroke-dasharray: 4 3;
+  opacity: 0.95;
   transition: stroke 160ms ease, stroke-width 160ms ease, opacity 160ms ease;
 }
 
 .cube-dimension-link.is-highlighted {
-  stroke: #a50070;
+  stroke: #42a85d;
   stroke-width: 3;
+  opacity: 1;
+}
+
+.cube-construct-edge {
+  stroke: #65756a;
+  stroke-width: 1.3;
+  opacity: 0.3;
+}
+
+.cube-construct-edge.is-active {
+  stroke: #42a85d;
+  stroke-width: var(--edge-width, 2px);
   opacity: 1;
 }
 
@@ -1987,6 +2407,17 @@ p {
   fill: #101714;
   stroke: #174f50;
   stroke-width: 4;
+}
+
+.annual-dimension-node.is-active circle {
+  fill: var(--node-color);
+  stroke: #72cc79;
+  stroke-width: 3;
+  filter: drop-shadow(0 0 6px #49a35c);
+}
+
+.annual-dimension-node.is-active text {
+  fill: #fff;
 }
 
 .annual-dimension-node text {
@@ -2027,22 +2458,76 @@ p {
   font-weight: 400;
 }
 
+.monthly-matrix-heading {
+  margin: 1.2rem 0 0.5rem;
+  color: #536b50;
+  font-family: var(--serif);
+  font-size: 0.95rem;
+  font-weight: 400;
+}
+
+.monthly-matrix-scroll {
+  max-height: 340px;
+  overflow: auto;
+  border: 1px solid #d5d9cd;
+}
+
+.monthly-activation-matrix {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  text-align: center;
+}
+
+.monthly-activation-matrix th,
+.monthly-activation-matrix td {
+  padding: 0.3rem 0.24rem;
+  border: 1px solid #d5d9cd;
+}
+
+.monthly-activation-matrix thead th {
+  position: sticky;
+  top: 0;
+  background: #e8ebdf;
+  color: #4a6047;
+  z-index: 1;
+}
+
+.monthly-activation-matrix tbody tr {
+  cursor: pointer;
+  transition: background 160ms ease;
+}
+
+.monthly-activation-matrix tbody tr:hover,
+.monthly-activation-matrix tbody tr.is-selected {
+  background: #e3eedb;
+}
+
+.monthly-activation-matrix tbody tr.is-today th:first-child {
+  color: #a25a12;
+  font-weight: 700;
+}
+
+.monthly-activation-matrix td.is-on {
+  background: #d7edcf;
+  color: #325f39;
+  font-weight: 700;
+}
+
+.monthly-activation-matrix tr.is-selected td.is-on {
+  background: #a9d862;
+  color: #213d28;
+}
+
+.monthly-activation-matrix td.month-weight {
+  color: #536b50;
+  font-weight: 700;
+}
+
 .cube-detail > p:not(.card-index):not(.micro-note) {
   color: #68756c;
   font-size: 0.77rem;
-}
-
-.cube-mapping {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.5rem;
-  margin: 0.7rem 0 1rem;
-  padding: 0.9rem 0;
-  border-top: 1px solid #d8dace;
-  border-bottom: 1px solid #d8dace;
-  color: #768271;
-  font-size: 0.59rem;
-  letter-spacing: 0.04em;
 }
 
 .cube-detail .micro-note {
@@ -2324,7 +2809,8 @@ p {
 
   .time-layout,
   .cube-layout,
-  .month-model-card {
+  .month-model-card,
+  .construct-cube-card {
     grid-template-columns: 1fr;
   }
 }
@@ -2505,6 +2991,20 @@ p {
 
   .time-layout {
     margin-top: 2rem;
+  }
+
+  .construct-cube-card {
+    gap: 0.6rem;
+    margin-top: 0.7rem;
+    padding: 1rem;
+  }
+
+  .construct-state-matrix {
+    grid-template-columns: 1fr;
+  }
+
+  .moon-card {
+    padding: 0.8rem;
   }
 
   .weekly-graph {

@@ -323,31 +323,35 @@
             <h2>Del evento a la<br>trayectoria <em>anual.</em></h2>
           </div>
           <p class="section-summary">
-            La vista agrupa los catorce periodos día/noche en siete nodos diarios. Las horas y
-            conexiones siguen el boceto de referencia: son guía visual, no datos observados.
+            Siete estados diarios propuestos recorren los constructos A–F mediante una matriz binaria.
+            La hora local destaca el día y el corte; las ponderaciones del boceto son ilustrativas.
           </p>
         </div>
         <div class="time-layout">
           <div class="time-card">
             <div class="simulation-top">
               <div><span class="card-index">SEMANA / 7 DÍAS</span><h3>La red semanal</h3></div>
-              <span class="period-pill">DÍA <b id="weekStepValue">01 / 07</b></span>
+              <span class="period-pill">ESTADO <b id="weekStepValue">01 / 07</b></span>
             </div>
+            <p class="local-clock">Ahora en tu dispositivo: <time id="localClock">--:--:--</time> · <span id="localDate">Actualizando fecha…</span></p>
             <svg id="weeklyGraph" class="weekly-graph" viewBox="0 0 760 500" role="group" aria-labelledby="weeklyGraphTitle weeklyGraphDescription">
-              <title id="weeklyGraphTitle">Grafo semanal de siete días y seis dimensiones H6</title>
-              <desc id="weeklyGraphDescription">Selecciona un día para recorrer la semana. Los conectores interiores son una composición visual provisional.</desc>
+              <title id="weeklyGraphTitle">Grafo semanal binario de siete días y seis constructos</title>
+              <desc id="weeklyGraphDescription">Selecciona, enfoca y arrastra nodos. Cada estado activa una arista del ciclo de constructos A-B-C-D-E-F-A.</desc>
               <g id="weekCycleEdges" aria-hidden="true"></g>
+              <g id="weekConstructEdges" aria-hidden="true"></g>
               <g id="weekDimensionEdges" aria-hidden="true"></g>
               <g id="weekNodeLayer"></g>
               <g id="weekDimensionLayer"></g>
             </svg>
+            <p class="weekly-interaction-hint">Arrastra los nodos para ordenar la red · selecciona un día para enfocarlo.</p>
             <div class="simulation-controls">
               <button type="button" class="button button-lime" id="weekNextButton">Siguiente día <span aria-hidden="true">→</span></button>
               <button type="button" class="button button-outline" id="weekPlayButton" aria-pressed="false">Animar semana</button>
               <button type="button" class="reset-button" id="weekResetButton">Volver al inicio</button>
+              <button type="button" class="reset-button" id="weekLayoutResetButton">Restablecer distribución</button>
             </div>
-            <p class="cycle-description" id="cycleDescription" aria-live="polite">Domingo · 12:00:00 horas de referencia.</p>
-            <div class="cycle-equation"><span>MATRIZ TEMPORAL DETERMINISTA</span><strong>T(i,j) = 1 si j es el siguiente estado · T<sup>14</sup> = I</strong></div>
+            <p class="cycle-description" id="cycleDescription" aria-live="polite">Domingo · arista A–F · estado 100001.</p>
+            <div class="cycle-equation"><span>VECTOR BINARIO DE CONSTRUCTOS · ORDEN A–F</span><strong id="activeConstructState">100001</strong></div>
           </div>
           <aside class="hierarchy-card">
             <p class="card-index">PLANNER / COMPONENTES H6</p>
@@ -356,11 +360,56 @@
             <h4 class="planner-days-heading">Días de la semana</h4>
             <ol class="week-day-list" id="weekDayList"></ol>
             <div class="aggregation-rules">
-              <p><span>VISTA SEMANAL</span><b>Cada día resume sus dos periodos internos.</b></p>
-              <p><span>HORAS</span><b>Etiquetas de referencia; reemplazables al definir los datos.</b></p>
+              <p><span>CORTES DE INFORMACIÓN</span><b>A–F marcan transiciones nocturnas.</b></p>
+              <p><span>ROTACIÓN VISUAL</span><b>A ocupa la posición previa de B; el orden lógico sigue A–F.</b></p>
             </div>
+            <section class="moon-card" aria-labelledby="moonHeading">
+              <p class="card-index">CICLO LUNAR / GUÍA SIMBÓLICA</p>
+              <h4 id="moonHeading"><span id="moonGlyph" aria-hidden="true">◐</span> <span id="moonPhase">Calculando fase…</span></h4>
+              <p id="moonIllumination" class="moon-illumination"></p>
+              <p id="moonRecommendation" class="moon-recommendation" aria-live="polite"></p>
+              <small>Fase astronómica aproximada; las recomendaciones son una guía personal, no una relación demostrada con la productividad.</small>
+            </section>
           </aside>
         </div>
+        <article class="construct-cube-card">
+          <div class="construct-cube-copy">
+            <p class="card-index">CUBOCTAEDRO DE CONSTRUCTOS / PROPUESTA</p>
+            <h3>Dos triángulos,<br><em>una red compartida.</em></h3>
+            <p>A–C representan software; D–F, aspectos humanos. Las seis etiquetas ocupan vértices del cuboctaedro; la rotación es independiente del modelo anual.</p>
+            <div class="construct-groups" aria-label="Grupos de constructos">
+              <p><span class="construct-group-dot software"></span><b>Software:</b> A arquitectura · B procesos · C datos</p>
+              <p><span class="construct-group-dot human"></span><b>Humanos:</b> D experiencia · E identidad · F aprendizaje</p>
+            </div>
+            <div class="construct-cube-controls">
+              <button type="button" class="reset-button" id="constructCubeReset">Restablecer giro</button>
+              <span id="constructCubeFocus" aria-live="polite">Estado activo: A–F (100001)</span>
+            </div>
+            <p class="construct-cube-hint">Arrastra para girar · flechas para orientar · selecciona un constructo para enfocarlo.</p>
+          </div>
+          <div class="construct-cube-visual">
+            <svg id="constructCuboctahedron" viewBox="0 0 520 360" role="group" aria-labelledby="constructCubeTitle constructCubeDescription" tabindex="0">
+              <title id="constructCubeTitle">Cuboctaedro sociotécnico de constructos</title>
+              <desc id="constructCubeDescription">Doce vértices y veinticuatro aristas. Tres nodos de software arriba y tres de aspectos humanos abajo, sobre dos caras triangulares.</desc>
+              <g id="constructCubeLayer"></g>
+            </svg>
+          </div>
+          <div class="construct-state-matrix">
+            <div>
+              <p class="card-index">MATRIZ DE ESTADOS / SECUENCIA EXPLORATORIA</p>
+              <h4>Activación binaria y peso total · A–F</h4>
+              <div id="constructStateMatrix" class="construct-state-rows" role="table" aria-label="Matriz binaria semanal de constructos"></div>
+            </div>
+            <div>
+              <p class="card-index">PESOS DE REFERENCIA / BOCETO</p>
+              <h4>Adyacencia ponderada A–F</h4>
+              <div class="construct-weight-scroll">
+                <table id="constructWeightMatrix" class="construct-weight-table" aria-label="Matriz de adyacencia ponderada de los constructos"></table>
+              </div>
+              <small>Los pesos 2, 4, 6, 8, 10 y 12 se transcriben del esquema compartido; son ilustrativos, no mediciones.</small>
+            </div>
+          </div>
+        </article>
         <div class="month-model-card">
           <div class="month-model-copy">
             <p class="card-index">MES / GRAFO PROVISIONAL</p>
@@ -422,14 +471,14 @@
             <h2>Doce meses como<br>red de <em>vecindades.</em></h2>
           </div>
           <p class="section-summary">
-            El cuboctaedro aporta una estructura regular para explorar relaciones entre
-            doce estados mensuales; no valida por sí mismo que la actividad siga esa forma.
+            Cada vértice representa un mes y sus enlaces forman el cuboctaedro. La matriz
+            activa los constructos A–F según el mes local; es una propuesta por validar.
           </p>
         </div>
         <div class="cube-layout">
           <div class="cube-card">
             <div class="cube-toolbar">
-              <span><b id="annualNodeCount">12</b> nodos</span>
+              <span><b id="annualNodeCount">12</b> meses</span>
               <span><b id="annualEdgeCount">24</b> aristas</span>
               <span><b id="annualDegreeCount">4</b> <span id="annualDegreeLabel">vecinos por mes</span></span>
               <div class="cube-view-switch" role="group" aria-label="Modo de visualización anual">
@@ -440,18 +489,21 @@
               <button type="button" id="cubeResetButton" class="rotate-button">Reiniciar vista</button>
             </div>
             <svg id="annualCuboctahedron" viewBox="0 0 520 360" role="application" aria-label="Modelo anual interactivo. Arrastra para girar en 3D; usa las flechas y Q o E con el foco." tabindex="0">
-              <title id="cubeTitle">Cuboctaedro anual propuesto con doce estados mensuales</title>
-              <desc id="cubeDescription">En 3D puedes arrastrar para cambiar el ángulo; en 2D se muestran las doce fechas y su agrupación H6 propuesta.</desc>
+              <title id="cubeTitle">Cuboctaedro anual con doce meses y sus vecindades</title>
+              <desc id="cubeDescription">Selecciona un mes para ver su activación binaria. En 3D arrastra para girar; en 2D se muestran los constructos conectados al mes.</desc>
               <g id="annualDimensionLayer"></g>
               <g id="cubeLayer"></g>
             </svg>
-            <p class="cube-interaction-hint" id="cubeInteractionHint">Arrastra para girar · Shift + arrastre para inclinar · Q/E para rotar · selecciona un mes.</p>
+            <p class="cube-interaction-hint" id="cubeInteractionHint">Selecciona un mes · Shift + arrastre para inclinar · Q/E para rotar.</p>
           </div>
           <aside class="cube-detail" aria-live="polite">
-            <p class="card-index">MES / ESTADO PROPUESTO</p>
-            <h3 id="cubeMonth">Selecciona un vértice</h3>
-            <p id="cubeLabel">La asignación organiza los doce meses; no afirma que meses distintos sean empíricamente equivalentes.</p>
-            <div class="cube-mapping"><span>ENERO → A</span><span>FEBRERO → A−</span><span>…</span><span>DICIEMBRE → F−</span></div>
+            <p class="card-index">MES LOCAL / ACTIVACIÓN A–F</p>
+            <h3 id="cubeMonth">Mes actual</h3>
+            <p id="cubeLabel">El mes actual y sus constructos activos aparecerán aquí.</p>
+            <h4 class="monthly-matrix-heading">Matriz mensual binaria · orden A–F</h4>
+            <div class="monthly-matrix-scroll">
+              <table id="monthlyActivationMatrix" class="monthly-activation-matrix" aria-label="Matriz de activación binaria por mes"></table>
+            </div>
             <p class="micro-note">El análisis 2024-3 cubre 5 de los 12 meses; no valida el ciclo anual completo.</p>
           </aside>
         </div>
