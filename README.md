@@ -46,9 +46,9 @@ ley universal: es una plantilla que se modifica según la pregunta.
   una percepción en una medida objetiva.
 - **Matriz de transición:** `P[i,j]` es la probabilidad de pasar del estado `i` al
   estado `j`; cada fila debe sumar uno. Requiere estados definidos y transiciones
-  observadas. El cuaderno conserva un ejemplo sintético de Markov para explicar la
-  operación, pero los registros de acceso analizados no bastan para estimar transiciones
-  operativas: no identifican todos los tipos de evento.
+  observadas. El cuaderno incluye un estimador a partir de pares de transiciones, pero
+  no lo aplica a los resúmenes de acceso porque estos no identifican todos los tipos de
+  evento operativo.
 - **Jerarquía temporal:** la propuesta organiza la semana en siete pares día/noche (14
   estados), agrega semanas a meses y representa doce estados mensuales. El ciclo semanal
   es una estructura determinista; no debe confundirse con probabilidades de Markov.
@@ -71,22 +71,33 @@ un recorrido ejecutable que:
 - calcula indicadores de red normalizados para esa estructura hipotética;
 - muestra por qué las unidades y referencias importan al construir razones
   adimensionales;
-- explora una cadena de Markov con valores deliberadamente sintéticos y una comparación
-  `what-if`;
-- explica y valida ejemplos de símbolos de Schläfli.
+- define el perfil sociotécnico H6 de seis dimensiones y la agregación propuesta de
+  periodos día/noche, semanas y meses;
+- construye el ciclo semanal determinista de 14 estados, la matriz anual de 12 meses y
+  la matriz de vecindad del cuboctaedro; un helper comprueba formas y pesos, mientras
+  que la persona que modela debe verificar que etiquetas, escalas y significados sean
+  compatibles antes de combinar matrices;
+- conserva por separado los resúmenes de acceso 2024-3 y 2025-1, y explica por qué no
+  bastan para estimar una matriz de transición operativa;
+- explica y valida ejemplos de símbolos de Schläfli como capa geométrica independiente.
 
 El cuaderno usa NumPy y Matplotlib, incluidos en `Pipfile.lock` (Matplotlib está
 declarado directamente en `Pipfile`). Ábrelo en VS Code con un kernel de Python
-compatible y ejecuta las celdas en orden. Los números del ejemplo Markoviano no son
-datos de campo ni estimaciones de la tesis.
+compatible y ejecuta las celdas en orden. H6, la asignación mensual al cuboctaedro y la
+jerarquía temporal son propuestas de modelado, no constructos o transiciones validados.
 
 ## Sitio web interactivo
 
-La página estática de [`index.html`](index.html) explica las seis dimensiones H6,
-anima el ciclo de 14 periodos semanales y permite recorrer el cuboctaedro de doce estados.
-También explora, como capa teórica distinta, el grafo H1–H12, sus matrices, razones
-adimensionales y símbolos de Schläfli. Compara los resúmenes de 2024-3 y 2025-1 sin
-mezclarlos; deja claro que los registros son eventos, no mediciones de ocupación ni
+La página estática de [`index.html`](index.html) explica las seis dimensiones H6 y
+muestra la semana como siete nodos diarios que resumen los 14 periodos día/noche. Las
+horas y conectores copian provisionalmente la referencia visual; no son observaciones.
+El modelo mensual permite alternar entre cuatro y cinco semanas, y el año entre una vista
+2D con agrupación H6 propuesta y el cuboctaedro 3D, que se puede rotar arrastrando o con
+el teclado. Estas correspondencias son exploratorias, no relaciones empíricas.
+
+La página también explora, como capa teórica distinta, el grafo H1–H12, sus matrices,
+razones adimensionales y símbolos de Schläfli. Compara los resúmenes de 2024-3 y 2025-1
+sin mezclarlos; deja claro que los registros son eventos, no mediciones de ocupación ni
 pruebas de causalidad. No requiere instalar paquetes.
 
 Para publicarla en GitHub Pages desde este repositorio, abre **Settings → Pages** y
@@ -104,6 +115,8 @@ GitHub asigne al repositorio.
   (por ejemplo, percepción de usuarios, métricas técnicas y evidencia de aprendizaje).
 - Los cortes 2024-3 y 2025-1 corresponden a fuentes y periodos diferentes; no se deben
   agregar ni comparar directamente sin armonizar definiciones y cobertura.
+- Un registro de acceso no equivale a una persona presente, permanencia u ocupación
+  física.
 - Una matriz de transición homogénea presupone probabilidades estables entre periodos;
   esa condición debe evaluarse, no darse por sentada.
 - Las analogías geométricas no sustituyen observaciones empíricas.

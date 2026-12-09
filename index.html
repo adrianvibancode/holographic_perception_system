@@ -323,39 +323,68 @@
             <h2>Del evento a la<br>trayectoria <em>anual.</em></h2>
           </div>
           <p class="section-summary">
-            Sigue el ciclo semanal propuesto: siete días y siete noches. La secuencia es
-            una estructura temporal determinista, no una matriz de Markov estimada.
+            La vista agrupa los catorce periodos día/noche en siete nodos diarios. Las horas y
+            conexiones siguen el boceto de referencia: son guía visual, no datos observados.
           </p>
         </div>
         <div class="time-layout">
           <div class="time-card">
             <div class="simulation-top">
-              <div><span class="card-index">CICLO SEMANAL / 14 PERIODOS</span><h3>Un ciclo completo</h3></div>
-              <span class="period-pill">PASO <b id="weekStepValue">01 / 14</b></span>
+              <div><span class="card-index">SEMANA / 7 DÍAS</span><h3>La red semanal</h3></div>
+              <span class="period-pill">DÍA <b id="weekStepValue">01 / 07</b></span>
             </div>
-            <div class="weekly-cycle" id="weeklyCycle" aria-label="Catorce estados alternados de día y noche"></div>
+            <svg id="weeklyGraph" class="weekly-graph" viewBox="0 0 760 500" role="group" aria-labelledby="weeklyGraphTitle weeklyGraphDescription">
+              <title id="weeklyGraphTitle">Grafo semanal de siete días y seis dimensiones H6</title>
+              <desc id="weeklyGraphDescription">Selecciona un día para recorrer la semana. Los conectores interiores son una composición visual provisional.</desc>
+              <g id="weekCycleEdges" aria-hidden="true"></g>
+              <g id="weekDimensionEdges" aria-hidden="true"></g>
+              <g id="weekNodeLayer"></g>
+              <g id="weekDimensionLayer"></g>
+            </svg>
             <div class="simulation-controls">
-              <button type="button" class="button button-lime" id="weekNextButton">Siguiente estado <span aria-hidden="true">→</span></button>
-              <button type="button" class="button button-outline" id="weekPlayButton" aria-pressed="false">Animar ciclo</button>
+              <button type="button" class="button button-lime" id="weekNextButton">Siguiente día <span aria-hidden="true">→</span></button>
+              <button type="button" class="button button-outline" id="weekPlayButton" aria-pressed="false">Animar semana</button>
               <button type="button" class="reset-button" id="weekResetButton">Volver al inicio</button>
             </div>
-            <p class="cycle-description" id="cycleDescription" aria-live="polite">Domingo · día. Cada paso avanza al siguiente periodo.</p>
+            <p class="cycle-description" id="cycleDescription" aria-live="polite">Domingo · 12:00:00 horas de referencia.</p>
             <div class="cycle-equation"><span>MATRIZ TEMPORAL DETERMINISTA</span><strong>T(i,j) = 1 si j es el siguiente estado · T<sup>14</sup> = I</strong></div>
           </div>
           <aside class="hierarchy-card">
-            <p class="card-index">ESCALAS DE OBSERVACIÓN</p>
-            <ol class="hierarchy-list">
-              <li><span>01</span><div><b>Evento</b><small>Acceso, validación o incidencia; el tipo debe registrarse.</small></div></li>
-              <li><span>02</span><div><b>Día / noche</b><small>Dos periodos por día; siete pares forman el ciclo.</small></div></li>
-              <li><span>03</span><div><b>Semana</b><small>Agrega los 14 estados y conserva su variabilidad.</small></div></li>
-              <li><span>04</span><div><b>Mes</b><small>Pondera semanas parciales por los días que caen en el mes.</small></div></li>
-              <li><span>05</span><div><b>Año</b><small>Organiza doce estados mensuales en una estructura.</small></div></li>
-            </ol>
+            <p class="card-index">PLANNER / COMPONENTES H6</p>
+            <div class="planner-heading"><h3>Dimensiones</h3><span id="weekPlannerCount">7 días · 6 nodos</span></div>
+            <div class="dimension-legend" id="weekDimensionLegend" aria-label="Dimensiones H6"></div>
+            <h4 class="planner-days-heading">Días de la semana</h4>
+            <ol class="week-day-list" id="weekDayList"></ol>
             <div class="aggregation-rules">
-              <p><span>SEMANA</span><b>H6<sub>sem</sub>[k] = promedio de 14 periodos</b></p>
-              <p><span>MES</span><b>peso parcial = días de la semana en el mes ÷ 7</b></p>
+              <p><span>VISTA SEMANAL</span><b>Cada día resume sus dos periodos internos.</b></p>
+              <p><span>HORAS</span><b>Etiquetas de referencia; reemplazables al definir los datos.</b></p>
             </div>
           </aside>
+        </div>
+        <div class="month-model-card">
+          <div class="month-model-copy">
+            <p class="card-index">MES / GRAFO PROVISIONAL</p>
+            <h3>Un mes puede tener<br><em>cuatro o cinco semanas.</em></h3>
+            <p>Elige cuántas semanas representar. El nodo central es el mes y el anillo exterior resume sus semanas; la geometría es una guía, no una transición medida.</p>
+            <div class="month-week-controls" role="group" aria-label="Semanas representadas en el mes">
+              <button type="button" class="week-count-button is-active" data-week-count="4" aria-pressed="true">4 semanas</button>
+              <button type="button" class="week-count-button" data-week-count="5" aria-pressed="false">5 semanas</button>
+            </div>
+            <p class="month-step" id="monthStepDescription" aria-live="polite">Mes de 4 semanas · Semana 1 seleccionada.</p>
+            <p class="month-schlafli-note">Símbolo exploratorio: <b id="monthSchlafliSymbol">{4, 4}</b>. p refleja las 4/5 semanas; q se configura en Schläfli. Es una analogía, no una geometría observada.</p>
+          </div>
+          <div class="month-graph-wrap">
+            <svg id="monthlyGraph" viewBox="0 0 520 360" role="group" aria-labelledby="monthGraphTitle monthGraphDescription">
+              <title id="monthGraphTitle">Grafo mensual con cuatro semanas</title>
+              <desc id="monthGraphDescription">Un nodo central para el mes y cuatro nodos semanales conectados en ciclo.</desc>
+              <g id="monthEdgeLayer" aria-hidden="true"></g>
+              <g id="monthNodeLayer"></g>
+            </svg>
+            <div class="month-graph-controls">
+              <button type="button" class="reset-button" id="monthPreviousButton">← Semana anterior</button>
+              <button type="button" class="reset-button" id="monthNextButton">Siguiente semana →</button>
+            </div>
+          </div>
         </div>
         <div class="markov-note">
           <span class="rule-symbol">P</span>
@@ -400,14 +429,23 @@
         <div class="cube-layout">
           <div class="cube-card">
             <div class="cube-toolbar">
-              <span><b>12</b> vértices</span><span><b>24</b> aristas</span><span><b>4</b> vecinos por vértice</span>
-              <button type="button" id="cubeRotateButton" class="rotate-button" aria-pressed="false">Girar modelo ↻</button>
+              <span><b id="annualNodeCount">12</b> nodos</span>
+              <span><b id="annualEdgeCount">24</b> aristas</span>
+              <span><b id="annualDegreeCount">4</b> <span id="annualDegreeLabel">vecinos por mes</span></span>
+              <div class="cube-view-switch" role="group" aria-label="Modo de visualización anual">
+                <button type="button" id="annualView2d" aria-pressed="false">Vista 2D</button>
+                <button type="button" id="annualView3d" aria-pressed="true">Vista 3D</button>
+              </div>
+              <button type="button" id="cubeRotateButton" class="rotate-button" aria-pressed="false">Auto-rotar</button>
+              <button type="button" id="cubeResetButton" class="rotate-button">Reiniciar vista</button>
             </div>
-            <svg id="annualCuboctahedron" viewBox="0 0 520 360" role="img" aria-labelledby="cubeTitle cubeDescription">
+            <svg id="annualCuboctahedron" viewBox="0 0 520 360" role="application" aria-label="Modelo anual interactivo. Arrastra para girar en 3D; usa las flechas y Q o E con el foco." tabindex="0">
               <title id="cubeTitle">Cuboctaedro anual propuesto con doce estados mensuales</title>
-              <desc id="cubeDescription">Grafo simétrico de doce vértices y veinticuatro aristas. Selecciona un mes para ver su etiqueta propuesta.</desc>
+              <desc id="cubeDescription">En 3D puedes arrastrar para cambiar el ángulo; en 2D se muestran las doce fechas y su agrupación H6 propuesta.</desc>
+              <g id="annualDimensionLayer"></g>
               <g id="cubeLayer"></g>
             </svg>
+            <p class="cube-interaction-hint" id="cubeInteractionHint">Arrastra para girar · Shift + arrastre para inclinar · Q/E para rotar · selecciona un mes.</p>
           </div>
           <aside class="cube-detail" aria-live="polite">
             <p class="card-index">MES / ESTADO PROPUESTO</p>

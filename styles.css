@@ -1243,57 +1243,100 @@ p {
   font-size: 0.85rem;
 }
 
-.weekly-cycle {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 0.5rem;
-  margin: 1.8rem 0 1.4rem;
+.weekly-graph {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 1rem 0 0.5rem;
+  overflow: visible;
 }
 
-.week-state {
-  display: grid;
-  min-height: 72px;
-  align-content: center;
-  justify-items: center;
-  gap: 0.15rem;
-  border: 1px solid #3c4940;
-  background: #1d2822;
-  color: #aeb9af;
+.week-cycle-edge {
+  stroke: #50534f;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.week-dimension-edge {
+  stroke: #f1f2eb;
+  stroke-width: 4;
+  stroke-linecap: round;
+  opacity: 0.56;
+  transition: opacity 180ms ease, stroke 180ms ease, stroke-width 180ms ease;
+}
+
+.week-dimension-edge.is-highlighted {
+  stroke: var(--lime);
+  stroke-width: 6;
+  opacity: 1;
+}
+
+.week-day-node,
+.week-dimension-node,
+.month-week-node,
+.annual-dimension-node {
+  outline: none;
+}
+
+.week-day-node {
   cursor: pointer;
-  transition: transform 160ms ease, background 180ms ease, border-color 180ms ease;
 }
 
-.week-state:hover {
-  transform: translateY(-2px);
+.week-day-tag {
+  fill: #10110f;
 }
 
-.week-state strong {
-  color: #dce5dc;
-  font-size: 0.7rem;
+.week-day-label {
+  fill: #e6e8df;
+  font-family: var(--serif);
+  font-size: 11px;
+  text-anchor: middle;
+  text-transform: uppercase;
 }
 
-.week-state span {
-  font-size: 0.58rem;
+.week-day-circle {
+  fill: var(--node-color);
+  stroke: #151915;
+  stroke-width: 2;
+  transition: stroke 180ms ease, stroke-width 180ms ease, filter 180ms ease;
 }
 
-.week-state i {
-  color: #91b9ae;
-  font-size: 0.53rem;
-  font-style: normal;
+.week-day-hours {
+  fill: #fff;
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 700;
+  text-anchor: middle;
+  pointer-events: none;
 }
 
-.week-state.night i {
-  color: #b3a5d0;
+.week-day-node.is-active .week-day-circle,
+.week-day-node:focus-visible .week-day-circle {
+  stroke: #fff;
+  stroke-width: 4;
+  filter: drop-shadow(0 0 7px var(--node-color));
 }
 
-.week-state.is-active {
-  border-color: var(--lime);
-  background: #293a2b;
-  box-shadow: inset 0 0 0 1px rgb(201 243 106 / 18%), 0 0 20px rgb(201 243 106 / 8%);
+.week-dimension-circle {
+  fill: var(--node-color);
+  stroke: #15201b;
+  stroke-width: 3;
+  transition: stroke 180ms ease, stroke-width 180ms ease, filter 180ms ease;
 }
 
-.week-state.is-active strong {
-  color: var(--lime);
+.week-dimension-label {
+  fill: #fff;
+  font-family: var(--serif);
+  font-size: 18px;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+.week-dimension-node.is-linked .week-dimension-circle {
+  stroke: #fff;
+  stroke-width: 4;
+  filter: drop-shadow(0 0 8px var(--node-color));
 }
 
 .simulation-controls {
@@ -1364,42 +1407,97 @@ p {
   color: #a0b58a;
 }
 
-.hierarchy-list {
+.planner-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-top: 0.7rem;
+}
+
+.planner-heading h3 {
+  margin: 0;
+  color: #e7eee5;
+  font-family: var(--serif);
+  font-size: 1.25rem;
+  font-weight: 400;
+}
+
+.planner-heading span {
+  color: #9ba89e;
+  font-size: 0.6rem;
+}
+
+.dimension-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.8rem;
+}
+
+.dimension-chip {
   display: grid;
-  gap: 0;
-  margin: 1.4rem 0 0;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 2px solid var(--node-color);
+  border-radius: 50%;
+  color: #fff;
+  font-family: var(--serif);
+  font-size: 0.85rem;
+}
+
+.planner-days-heading {
+  margin: 1.25rem 0 0.35rem;
+  color: #a0b58a;
+  font-size: 0.58rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.week-day-list {
+  display: grid;
+  gap: 0.12rem;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.hierarchy-list li {
+.week-planner-day {
   display: grid;
-  grid-template-columns: 35px 1fr;
-  gap: 0.75rem;
-  padding: 0.9rem 0;
-  border-top: 1px solid #35413a;
+  width: 100%;
+  grid-template-columns: 12px 1fr auto;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.34rem 0.2rem;
+  border: 0;
+  border-bottom: 1px solid #35413a;
+  background: transparent;
+  color: #cbd4cb;
+  cursor: pointer;
+  text-align: left;
 }
 
-.hierarchy-list li > span {
+.week-planner-day i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--node-color);
+}
+
+.week-planner-day span {
+  font-size: 0.67rem;
+}
+
+.week-planner-day b {
+  color: #aab5ac;
+  font-size: 0.6rem;
+  font-weight: 500;
+}
+
+.week-planner-day[aria-pressed="true"] span,
+.week-planner-day:hover span {
   color: var(--lime);
-  font-family: var(--serif);
-  font-size: 1.1rem;
-}
-
-.hierarchy-list b,
-.hierarchy-list small {
-  display: block;
-}
-
-.hierarchy-list b {
-  color: #e7eee5;
-  font-size: 0.79rem;
-}
-
-.hierarchy-list small {
-  margin-top: 0.2rem;
-  color: #9ba89e;
-  font-size: 0.66rem;
 }
 
 .aggregation-rules {
@@ -1426,6 +1524,162 @@ p {
   font-family: var(--serif);
   font-size: 0.8rem;
   font-weight: 400;
+}
+
+.month-model-card {
+  display: grid;
+  grid-template-columns: minmax(230px, 0.65fr) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: center;
+  margin-top: 1rem;
+  padding: clamp(1.3rem, 3vw, 2rem);
+  border: 1px solid #39443d;
+  background: #17201c;
+}
+
+.month-model-copy .card-index {
+  color: #a0b58a;
+}
+
+.month-model-copy h3 {
+  margin: 0.7rem 0;
+  color: #f0f2e9;
+  font-family: var(--serif);
+  font-size: clamp(1.5rem, 2.8vw, 2.2rem);
+  font-weight: 400;
+  line-height: 1.08;
+}
+
+.month-model-copy h3 em {
+  color: var(--lime);
+  font-weight: 400;
+}
+
+.month-model-copy > p:not(.card-index):not(.month-step) {
+  max-width: 390px;
+  color: #aab5ac;
+  font-size: 0.72rem;
+  line-height: 1.6;
+}
+
+.month-week-controls {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1.1rem;
+}
+
+.week-count-button {
+  padding: 0.55rem 0.7rem;
+  border: 1px solid #566257;
+  background: transparent;
+  color: #dce5dc;
+  cursor: pointer;
+  font-size: 0.65rem;
+}
+
+.week-count-button.is-active,
+.week-count-button:hover {
+  border-color: var(--lime);
+  background: #293a2b;
+  color: var(--lime);
+}
+
+.month-step {
+  min-height: 1.3em;
+  margin: 0.8rem 0 0;
+  color: #aab5ac;
+  font-size: 0.66rem;
+}
+
+.month-schlafli-note {
+  margin: 0.7rem 0 0;
+  color: #89978d;
+  font-size: 0.61rem;
+  line-height: 1.55;
+}
+
+.month-schlafli-note b {
+  color: var(--lime);
+  font-family: var(--serif);
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+.month-graph-wrap {
+  min-width: 0;
+}
+
+#monthlyGraph {
+  display: block;
+  width: 100%;
+  max-height: 330px;
+  overflow: visible;
+}
+
+.month-cycle-edge {
+  stroke: #555b56;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.month-spoke {
+  stroke: #738575;
+  stroke-width: 2;
+  transition: stroke 180ms ease, stroke-width 180ms ease;
+}
+
+.month-spoke.is-active {
+  stroke: var(--lime);
+  stroke-width: 4;
+}
+
+.month-hub circle {
+  fill: #03454a;
+  stroke: #438d83;
+  stroke-width: 2;
+}
+
+.month-hub text {
+  fill: #fff;
+  font-family: var(--serif);
+  font-size: 18px;
+  text-anchor: middle;
+}
+
+.month-week-node {
+  cursor: pointer;
+}
+
+.month-week-node circle {
+  fill: #073071;
+  stroke: #3e739e;
+  stroke-width: 2;
+  transition: fill 180ms ease, stroke 180ms ease, filter 180ms ease;
+}
+
+.month-week-node text {
+  fill: #fff;
+  font-family: var(--serif);
+  font-size: 18px;
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.month-week-node.is-active circle,
+.month-week-node:focus-visible circle {
+  fill: #0aaf64;
+  stroke: #86dbaa;
+  filter: drop-shadow(0 0 7px rgb(10 175 100 / 50%));
+}
+
+.month-graph-controls {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.month-graph-controls .reset-button {
+  color: #c5d0c5;
 }
 
 .markov-note {
@@ -1607,8 +1861,32 @@ p {
   font-size: 0.86rem;
 }
 
-.rotate-button {
+.cube-view-switch {
+  display: inline-flex;
   margin-left: auto;
+  border: 1px solid #cbd2c4;
+}
+
+.cube-view-switch button {
+  padding: 0.45rem 0.6rem;
+  border: 0;
+  background: transparent;
+  color: #566d52;
+  cursor: pointer;
+  font-size: 0.62rem;
+}
+
+.cube-view-switch button + button {
+  border-left: 1px solid #cbd2c4;
+}
+
+.cube-view-switch button[aria-pressed="true"] {
+  background: #dfe7d7;
+  color: #344d37;
+  font-weight: 700;
+}
+
+.rotate-button {
   padding: 0.5rem 0.65rem;
   border: 1px solid #cbd2c4;
   background: transparent;
@@ -1626,6 +1904,21 @@ p {
   width: 100%;
   height: auto;
   min-height: 240px;
+  touch-action: none;
+  user-select: none;
+}
+
+#annualCuboctahedron:focus-visible {
+  outline: 2px solid #526e4e;
+  outline-offset: 3px;
+}
+
+#annualCuboctahedron.is-rotatable {
+  cursor: grab;
+}
+
+#annualCuboctahedron:active {
+  cursor: grabbing;
 }
 
 #annualCuboctahedron .cube-edge {
@@ -1671,6 +1964,49 @@ p {
 
 #annualCuboctahedron .cube-node.is-muted {
   opacity: 0.45;
+}
+
+.cube-dimension-link {
+  stroke: #315a60;
+  stroke-width: 1.4;
+  opacity: 0.65;
+  transition: stroke 160ms ease, stroke-width 160ms ease, opacity 160ms ease;
+}
+
+.cube-dimension-link.is-highlighted {
+  stroke: #a50070;
+  stroke-width: 3;
+  opacity: 1;
+}
+
+.annual-dimension-node {
+  cursor: pointer;
+}
+
+.annual-dimension-node circle {
+  fill: #101714;
+  stroke: #174f50;
+  stroke-width: 4;
+}
+
+.annual-dimension-node text {
+  fill: #e7eee5;
+  font-family: var(--serif);
+  font-size: 17px;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+.annual-dimension-node:focus-visible circle,
+.annual-dimension-node:hover circle {
+  stroke: var(--lime);
+}
+
+.cube-interaction-hint {
+  margin: 0.2rem 0.6rem 0.6rem;
+  color: #718077;
+  font-size: 0.65rem;
 }
 
 .cube-detail {
@@ -1987,7 +2323,8 @@ p {
   }
 
   .time-layout,
-  .cube-layout {
+  .cube-layout,
+  .month-model-card {
     grid-template-columns: 1fr;
   }
 }
@@ -2170,20 +2507,25 @@ p {
     margin-top: 2rem;
   }
 
-  .weekly-cycle {
-    gap: 0.2rem;
+  .weekly-graph {
+    margin-top: 0.4rem;
   }
 
-  .week-state {
-    min-height: 65px;
+  .week-day-label {
+    font-size: 10px;
   }
 
-  .week-state span {
-    font-size: 0.5rem;
+  .week-day-hours {
+    font-size: 10px;
   }
 
-  .week-state i {
-    font-size: 0.46rem;
+  .month-model-card {
+    gap: 0.5rem;
+    padding: 1rem;
+  }
+
+  .month-model-copy h3 {
+    font-size: 1.7rem;
   }
 
   .markov-note {
@@ -2211,6 +2553,18 @@ p {
 
   .cube-card {
     padding: 0.5rem;
+  }
+
+  .cube-toolbar {
+    gap: 0.5rem;
+  }
+
+  .cube-view-switch {
+    margin-left: 0;
+  }
+
+  .rotate-button {
+    font-size: 0.58rem;
   }
 
   #annualCuboctahedron {

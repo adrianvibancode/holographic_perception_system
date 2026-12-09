@@ -251,55 +251,206 @@ function updateRatio() {
 
 [ratioValue, ratioReference, ratioUnit].forEach((input) => input.addEventListener("input", updateRatio));
 
-const weekDays = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
-const weekStates = weekDays.flatMap((day, index) => [
-  { code: `D${index + 1}`, day, period: "día", kind: "day" },
-  { code: `N${index + 1}`, day, period: "noche", kind: "night" },
-]);
-const weeklyCycle = document.querySelector("#weeklyCycle");
+const h6Dimensions = [
+  { id: "A", name: "Arquitectura e infraestructura", color: "#ff6d1e" },
+  { id: "B", name: "Procesos, desarrollo y calidad", color: "#a50070" },
+  { id: "C", name: "Datos, información y funcionalidad", color: "#1238d4" },
+  { id: "D", name: "Percepción, experiencia e interacción", color: "#079fc1" },
+  { id: "E", name: "Identidad, necesidades y decisiones", color: "#a8cf00" },
+  { id: "F", name: "Aprendizaje, adaptación y contexto", color: "#ffbd00" },
+];
+const weekDays = [
+  { name: "Domingo", hours: "12:00:00", color: "#079fc1", x: 104, y: 170 },
+  { name: "Lunes", hours: "12:00:00", color: "#03454a", x: 338, y: 72 },
+  { name: "Martes", hours: "32:00:00", color: "#a8cf00", x: 572, y: 167 },
+  { name: "Miércoles", hours: "52:00:00", color: "#ffc000", x: 644, y: 322 },
+  { name: "Jueves", hours: "64:00:00", color: "#ff6d1e", x: 468, y: 435 },
+  { name: "Viernes", hours: "96:00:00", color: "#a50070", x: 230, y: 421 },
+  { name: "Sábado", hours: "00:00:00", color: "#1238d4", x: 53, y: 321 },
+];
+const dimensionPositions = [
+  { x: 235, y: 280 },
+  { x: 270, y: 164 },
+  { x: 390, y: 164 },
+  { x: 511, y: 280 },
+  { x: 450, y: 365 },
+  { x: 310, y: 366 },
+];
+const weekConnections = [
+  [0, 0], [0, 5], [1, 1], [1, 2], [2, 2], [2, 3], [3, 3],
+  [3, 4], [4, 4], [4, 5], [5, 5], [5, 0], [6, 0], [6, 1],
+];
+const weekCycleEdges = document.querySelector("#weekCycleEdges");
+const weekDimensionEdges = document.querySelector("#weekDimensionEdges");
+const weekNodeLayer = document.querySelector("#weekNodeLayer");
+const weekDimensionLayer = document.querySelector("#weekDimensionLayer");
 const weekStepValue = document.querySelector("#weekStepValue");
 const cycleDescription = document.querySelector("#cycleDescription");
 const weekPlayButton = document.querySelector("#weekPlayButton");
+const weekDayList = document.querySelector("#weekDayList");
+const weekDimensionLegend = document.querySelector("#weekDimensionLegend");
+const weekPlannerCount = document.querySelector("#weekPlannerCount");
 const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
 let currentWeekIndex = 0;
 let weekPlaybackTimer = null;
+const weekDayPositions = weekDays.map(({ x, y }) => ({ x, y }));
+const h6NodePositions = h6Dimensions.map((dimension, index) => ({
+  ...dimension,
+  ...dimensionPositions[index],
+}));
 if (motionPreference.matches) {
-  weekPlayButton.textContent = "Avanzar un paso";
+  weekPlayButton.textContent = "Avanzar un día";
 }
 
-function renderWeeklyCycle() {
-  weeklyCycle.replaceChildren();
-  weekStates.forEach((state, index) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = `week-state${state.kind === "night" ? " night" : ""}`;
-    button.setAttribute("aria-pressed", String(index === currentWeekIndex));
-    button.setAttribute("aria-label", `${state.code}, ${state.day}, ${state.period}`);
-    const code = document.createElement("strong");
-    code.textContent = state.code;
-    const day = document.createElement("span");
-    day.textContent = state.day.slice(0, 3);
-    const period = document.createElement("i");
-    period.textContent = state.period;
-    button.append(code, day, period);
-    button.addEventListener("click", () => {
-      currentWeekIndex = index;
-      updateWeeklyCycle();
+function renderWeeklyGraph() {
+  weekCycleEdges.replaceChildren();
+  weekDimensionEdges.replaceChildren();
+  weekNodeLayer.replaceChildren();
+  weekDimensionLayer.replaceChildren();
+  weekDayList.replaceChildren();
+  weekDimensionLegend.replaceChildren();
+
+  weekDayPositions.forEach((point, index) => {
+    const nextPoint = weekDayPositions[(index + 1) % weekDayPositions.length];
+    weekCycleEdges.append(createSvgElement("line", {
+      x1: point.x,
+      y1: point.y,
+      x2: nextPoint.x,
+      y2: nextPoint.y,
+      class: "week-cycle-edge",
+    }));
+  });
+
+  weekConnections.forEach(([dayIndex, dimensionIndex]) => {
+    const day = weekDayPositions[dayIndex];
+    const dimension = h6NodePositions[dimensionIndex];
+    weekDimensionEdges.append(createSvgElement("line", {
+      x1: day.x,
+      y1: day.y,
+      x2: dimension.x,
+      y2: dimension.y,
+      class: "week-dimension-edge",
+      "data-day-index": dayIndex,
+      "data-dimension-index": dimensionIndex,
+    }));
+  });
+
+  weekDays.forEach((day, index) => {
+    const tagBelowNode = day.y >= 400;
+    const group = createSvgElement("g", {
+      class: "week-day-node",
+      transform: `translate(${day.x} ${day.y})`,
+      tabindex: "0",
+      role: "button",
+      "aria-pressed": String(index === currentWeekIndex),
+      "aria-label": `${day.name}, ${day.hours} horas de referencia`,
+      "data-day-index": index,
     });
-    weeklyCycle.append(button);
+    group.append(createSvgElement("rect", {
+      x: "-48",
+      y: tagBelowNode ? "43" : "-55",
+      width: "96",
+      height: "19",
+      rx: "2",
+      class: "week-day-tag",
+    }));
+    const dayLabel = createSvgElement("text", {
+      x: "0",
+      y: tagBelowNode ? "56" : "-42",
+      class: "week-day-label",
+    });
+    dayLabel.textContent = day.name;
+    group.append(createSvgElement("circle", {
+      r: "35",
+      class: "week-day-circle",
+      style: `--node-color: ${day.color}`,
+    }));
+    const hours = createSvgElement("text", { x: "0", y: "4", class: "week-day-hours" });
+    hours.textContent = day.hours;
+    group.append(dayLabel, hours);
+    group.addEventListener("click", () => selectWeekDay(index));
+    group.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        selectWeekDay(index);
+      }
+    });
+    weekNodeLayer.append(group);
+
+    const listItem = document.createElement("li");
+    const dayButton = document.createElement("button");
+    dayButton.type = "button";
+    dayButton.className = "week-planner-day";
+    dayButton.setAttribute("aria-pressed", String(index === currentWeekIndex));
+    dayButton.dataset.dayIndex = String(index);
+    const marker = document.createElement("i");
+    marker.style.setProperty("--node-color", day.color);
+    const name = document.createElement("span");
+    name.textContent = day.name;
+    const time = document.createElement("b");
+    time.textContent = day.hours;
+    dayButton.append(marker, name, time);
+    dayButton.addEventListener("click", () => selectWeekDay(index));
+    listItem.append(dayButton);
+    weekDayList.append(listItem);
   });
-  updateWeeklyCycle();
+
+  h6NodePositions.forEach((dimension, index) => {
+    const group = createSvgElement("g", {
+      class: "week-dimension-node",
+      transform: `translate(${dimension.x} ${dimension.y})`,
+      "aria-label": `Dimensión ${dimension.id}: ${dimension.name}`,
+      "data-dimension-index": index,
+    });
+    group.append(createSvgElement("circle", {
+      r: "23",
+      class: "week-dimension-circle",
+      style: `--node-color: ${dimension.color}`,
+    }));
+    const label = createSvgElement("text", { x: "0", y: "1", class: "week-dimension-label" });
+    label.textContent = dimension.id;
+    group.append(label);
+    weekDimensionLayer.append(group);
+
+    const chip = document.createElement("span");
+    chip.className = "dimension-chip";
+    chip.style.setProperty("--node-color", dimension.color);
+    chip.textContent = dimension.id;
+    chip.title = dimension.name;
+    weekDimensionLegend.append(chip);
+  });
+
+  weekPlannerCount.textContent = `${weekDays.length} días · ${h6Dimensions.length} nodos`;
+  updateWeeklyGraph();
 }
 
-function updateWeeklyCycle() {
-  const activeState = weekStates[currentWeekIndex];
-  weeklyCycle.querySelectorAll(".week-state").forEach((button, index) => {
+function selectWeekDay(index) {
+  stopWeekPlayback();
+  currentWeekIndex = index;
+  updateWeeklyGraph();
+}
+
+function updateWeeklyGraph() {
+  const activeDay = weekDays[currentWeekIndex];
+  const connectedDimensions = new Set(
+    weekConnections.filter(([dayIndex]) => dayIndex === currentWeekIndex).map(([, dimensionIndex]) => dimensionIndex),
+  );
+  weekNodeLayer.querySelectorAll(".week-day-node").forEach((node, index) => {
     const active = index === currentWeekIndex;
-    button.classList.toggle("is-active", active);
-    button.setAttribute("aria-pressed", String(active));
+    node.classList.toggle("is-active", active);
+    node.setAttribute("aria-pressed", String(active));
   });
-  weekStepValue.textContent = `${String(currentWeekIndex + 1).padStart(2, "0")} / 14`;
-  cycleDescription.textContent = `${activeState.day} · ${activeState.period} (${activeState.code}). La secuencia vuelve a D1 después de N7.`;
+  weekDayList.querySelectorAll(".week-planner-day").forEach((button, index) => {
+    button.setAttribute("aria-pressed", String(index === currentWeekIndex));
+  });
+  weekDimensionEdges.querySelectorAll(".week-dimension-edge").forEach((edge) => {
+    edge.classList.toggle("is-highlighted", Number(edge.dataset.dayIndex) === currentWeekIndex);
+  });
+  weekDimensionLayer.querySelectorAll(".week-dimension-node").forEach((node, index) => {
+    node.classList.toggle("is-linked", connectedDimensions.has(index));
+  });
+  weekStepValue.textContent = `${String(currentWeekIndex + 1).padStart(2, "0")} / 07`;
+  cycleDescription.textContent = `${activeDay.name} · ${activeDay.hours} horas de referencia. Los conectores H6 son esquemáticos.`;
 }
 
 function stopWeekPlayback() {
@@ -307,20 +458,20 @@ function stopWeekPlayback() {
     window.clearInterval(weekPlaybackTimer);
     weekPlaybackTimer = null;
   }
-  weekPlayButton.textContent = "Animar ciclo";
+  weekPlayButton.textContent = motionPreference.matches ? "Avanzar un día" : "Animar semana";
   weekPlayButton.setAttribute("aria-pressed", "false");
 }
 
 function advanceWeekState() {
-  currentWeekIndex = (currentWeekIndex + 1) % weekStates.length;
-  updateWeeklyCycle();
+  currentWeekIndex = (currentWeekIndex + 1) % weekDays.length;
+  updateWeeklyGraph();
 }
 
 document.querySelector("#weekNextButton").addEventListener("click", advanceWeekState);
 document.querySelector("#weekResetButton").addEventListener("click", () => {
   stopWeekPlayback();
   currentWeekIndex = 0;
-  updateWeeklyCycle();
+  updateWeeklyGraph();
 });
 weekPlayButton.addEventListener("click", () => {
   if (motionPreference.matches) {
@@ -336,24 +487,151 @@ weekPlayButton.addEventListener("click", () => {
   weekPlaybackTimer = window.setInterval(advanceWeekState, 800);
 });
 
+const monthWeekButtons = [...document.querySelectorAll(".week-count-button")];
+const monthEdgeLayer = document.querySelector("#monthEdgeLayer");
+const monthNodeLayer = document.querySelector("#monthNodeLayer");
+const monthlyGraph = document.querySelector("#monthlyGraph");
+const monthStepDescription = document.querySelector("#monthStepDescription");
+const monthSchlafliSymbol = document.querySelector("#monthSchlafliSymbol");
+let monthWeekCount = 4;
+let currentMonthWeek = 0;
+
+function updateMonthGraph() {
+  monthNodeLayer.querySelectorAll(".month-week-node").forEach((node, index) => {
+    const active = index === currentMonthWeek;
+    node.classList.toggle("is-active", active);
+    node.setAttribute("aria-pressed", String(active));
+  });
+  monthEdgeLayer.querySelectorAll(".month-spoke").forEach((edge, index) => {
+    edge.classList.toggle("is-active", index === currentMonthWeek);
+  });
+  monthStepDescription.textContent = `Mes de ${monthWeekCount} semanas · Semana ${currentMonthWeek + 1} seleccionada.`;
+  monthlyGraph.querySelector("#monthGraphTitle").textContent = `Grafo mensual con ${monthWeekCount} semanas`;
+  monthlyGraph.querySelector("#monthGraphDescription").textContent =
+    `Un nodo central para el mes y ${monthWeekCount} nodos semanales conectados en ciclo.`;
+}
+
+function renderMonthGraph() {
+  monthEdgeLayer.replaceChildren();
+  monthNodeLayer.replaceChildren();
+  const center = { x: 260, y: 175 };
+  const radius = 122;
+  const points = Array.from({ length: monthWeekCount }, (_, index) => {
+    const angle = -Math.PI / 2 + (2 * Math.PI * index) / monthWeekCount;
+    return { x: center.x + Math.cos(angle) * radius, y: center.y + Math.sin(angle) * radius };
+  });
+
+  points.forEach((point, index) => {
+    const next = points[(index + 1) % points.length];
+    monthEdgeLayer.append(createSvgElement("line", {
+      x1: point.x,
+      y1: point.y,
+      x2: next.x,
+      y2: next.y,
+      class: "month-cycle-edge",
+    }));
+    monthEdgeLayer.append(createSvgElement("line", {
+      x1: center.x,
+      y1: center.y,
+      x2: point.x,
+      y2: point.y,
+      class: "month-spoke",
+      "data-week-index": index,
+    }));
+  });
+
+  const monthHub = createSvgElement("g", {
+    class: "month-hub",
+    transform: `translate(${center.x} ${center.y})`,
+    "aria-hidden": "true",
+  });
+  monthHub.append(createSvgElement("circle", { r: "43" }));
+  const monthLabel = createSvgElement("text", { x: "0", y: "5" });
+  monthLabel.textContent = "MES";
+  monthHub.append(monthLabel);
+  monthNodeLayer.append(monthHub);
+
+  points.forEach((point, index) => {
+    const group = createSvgElement("g", {
+      class: "month-week-node",
+      transform: `translate(${point.x} ${point.y})`,
+      tabindex: "0",
+      role: "button",
+      "aria-pressed": String(index === currentMonthWeek),
+      "aria-label": `Semana ${index + 1} de ${monthWeekCount}`,
+      "data-week-index": index,
+    });
+    group.append(createSvgElement("circle", { r: "29" }));
+    const label = createSvgElement("text", { x: "0", y: "5" });
+    label.textContent = String(index + 1);
+    group.append(label);
+    group.addEventListener("click", () => {
+      currentMonthWeek = index;
+      updateMonthGraph();
+    });
+    group.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        currentMonthWeek = index;
+        updateMonthGraph();
+      }
+    });
+    monthNodeLayer.append(group);
+  });
+  updateMonthGraph();
+}
+
+monthWeekButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    monthWeekCount = Number(button.dataset.weekCount);
+    currentMonthWeek = Math.min(currentMonthWeek, monthWeekCount - 1);
+    pInput.value = String(monthWeekCount);
+    renderSchlafli();
+    monthWeekButtons.forEach((option) => {
+      const active = Number(option.dataset.weekCount) === monthWeekCount;
+      option.classList.toggle("is-active", active);
+      option.setAttribute("aria-pressed", String(active));
+    });
+    renderMonthGraph();
+  });
+});
+document.querySelector("#monthPreviousButton").addEventListener("click", () => {
+  currentMonthWeek = (currentMonthWeek - 1 + monthWeekCount) % monthWeekCount;
+  updateMonthGraph();
+});
+document.querySelector("#monthNextButton").addEventListener("click", () => {
+  currentMonthWeek = (currentMonthWeek + 1) % monthWeekCount;
+  updateMonthGraph();
+});
+
 const cubeMonths = [
-  { name: "Enero", label: "A" },
-  { name: "Febrero", label: "A−" },
-  { name: "Marzo", label: "B" },
-  { name: "Abril", label: "B−" },
-  { name: "Mayo", label: "C" },
-  { name: "Junio", label: "C−" },
-  { name: "Julio", label: "D" },
-  { name: "Agosto", label: "D−" },
-  { name: "Septiembre", label: "E" },
-  { name: "Octubre", label: "E−" },
-  { name: "Noviembre", label: "F" },
-  { name: "Diciembre", label: "F−" },
+  { name: "Enero", label: "A", dimension: "A" },
+  { name: "Febrero", label: "A−", dimension: "A" },
+  { name: "Marzo", label: "B", dimension: "B" },
+  { name: "Abril", label: "B−", dimension: "B" },
+  { name: "Mayo", label: "C", dimension: "C" },
+  { name: "Junio", label: "C−", dimension: "C" },
+  { name: "Julio", label: "D", dimension: "D" },
+  { name: "Agosto", label: "D−", dimension: "D" },
+  { name: "Septiembre", label: "E", dimension: "E" },
+  { name: "Octubre", label: "E−", dimension: "E" },
+  { name: "Noviembre", label: "F", dimension: "F" },
+  { name: "Diciembre", label: "F−", dimension: "F" },
 ];
 const cubeLayer = document.querySelector("#cubeLayer");
+const annualDimensionLayer = document.querySelector("#annualDimensionLayer");
+const annualCuboctahedron = document.querySelector("#annualCuboctahedron");
 const cubeMonth = document.querySelector("#cubeMonth");
 const cubeLabel = document.querySelector("#cubeLabel");
 const cubeRotateButton = document.querySelector("#cubeRotateButton");
+const cubeResetButton = document.querySelector("#cubeResetButton");
+const annualView2dButton = document.querySelector("#annualView2d");
+const annualView3dButton = document.querySelector("#annualView3d");
+const cubeInteractionHint = document.querySelector("#cubeInteractionHint");
+const annualNodeCount = document.querySelector("#annualNodeCount");
+const annualEdgeCount = document.querySelector("#annualEdgeCount");
+const annualDegreeCount = document.querySelector("#annualDegreeCount");
+const annualDegreeLabel = document.querySelector("#annualDegreeLabel");
 const cubeVertices = [];
 
 for (let zeroAxis = 0; zeroAxis < 3; zeroAxis += 1) {
@@ -384,20 +662,37 @@ if (cubeVertices.length !== 12 || cubeEdges.length !== 24) {
   throw new Error("La construcción del cuboctaedro debe producir 12 vértices y 24 aristas.");
 }
 
-let cubeAngle = -0.48;
+const initialCubeRotation = { x: -0.35, y: -0.48, z: 0.08 };
+let cubeRotation = { ...initialCubeRotation };
 let cubeFrame = null;
 let previousFrameTime = 0;
 let selectedCubeMonth = null;
+let cubeViewMode = "3d";
+let cubeDrag = null;
+let suppressNextCubeClick = false;
 
-function projectCubeVertex(point) {
-  const tilt = -0.35;
-  const rotatedX = point[0] * Math.cos(cubeAngle) + point[2] * Math.sin(cubeAngle);
-  const rotatedZ = -point[0] * Math.sin(cubeAngle) + point[2] * Math.cos(cubeAngle);
-  const rotatedY = point[1] * Math.cos(tilt) - rotatedZ * Math.sin(tilt);
+function projectCubeVertex(point, index) {
+  if (cubeViewMode === "2d") {
+    const angle = -Math.PI / 2 + (2 * Math.PI * index) / cubeMonths.length;
+    return {
+      x: 260 + Math.cos(angle) * 112,
+      y: 180 + Math.sin(angle) * 112,
+      depth: 0,
+    };
+  }
+
+  const [x, y, z] = point;
+  const rotatedY = y * Math.cos(cubeRotation.x) - z * Math.sin(cubeRotation.x);
+  const rotatedZ1 = y * Math.sin(cubeRotation.x) + z * Math.cos(cubeRotation.x);
+  const rotatedX2 = x * Math.cos(cubeRotation.y) + rotatedZ1 * Math.sin(cubeRotation.y);
+  const rotatedZ2 = -x * Math.sin(cubeRotation.y) + rotatedZ1 * Math.cos(cubeRotation.y);
+  const rotatedX = rotatedX2 * Math.cos(cubeRotation.z) - rotatedY * Math.sin(cubeRotation.z);
+  const rotatedY2 = rotatedX2 * Math.sin(cubeRotation.z) + rotatedY * Math.cos(cubeRotation.z);
+  const perspective = 4 / (4 - rotatedZ2 * 0.22);
   return {
-    x: 260 + rotatedX * 88,
-    y: 180 - rotatedY * 88,
-    depth: rotatedZ,
+    x: 260 + rotatedX * 112 * perspective,
+    y: 180 - rotatedY2 * 112 * perspective,
+    depth: rotatedZ2,
   };
 }
 
@@ -405,11 +700,12 @@ function selectCubeMonth(index) {
   selectedCubeMonth = index;
   const month = cubeMonths[index];
   cubeMonth.textContent = month.name;
-  cubeLabel.textContent = `Etiqueta anual propuesta: ${month.label}. Selecciona otro vértice para recorrer el calendario.`;
+  cubeLabel.textContent = `Agrupación H6 propuesta: ${month.dimension} (${month.label}). Es una correspondencia visual, no una relación empírica.`;
   renderCuboctahedron();
 }
 
 function renderCuboctahedron() {
+  annualCuboctahedron.classList.toggle("is-rotatable", cubeViewMode === "3d");
   const projected = cubeVertices.map(projectCubeVertex);
   const edgeLayer = createSvgElement("g", { "aria-hidden": "true" });
   const orderedEdges = [...cubeEdges].sort((first, second) =>
@@ -438,10 +734,10 @@ function renderCuboctahedron() {
       transform: `translate(${projection.x} ${projection.y})`,
       tabindex: "0",
       role: "button",
-      "aria-label": `${month.name}, estado anual ${month.label}`,
+      "aria-label": `${month.name}, estado anual ${month.label}, dimensión ${month.dimension}`,
       "data-month-index": index,
     });
-    group.append(createSvgElement("circle", { r: "14" }));
+    group.append(createSvgElement("circle", { r: cubeViewMode === "2d" ? "17" : "16" }));
     const label = createSvgElement("text");
     label.textContent = month.name.slice(0, 3);
     group.append(label);
@@ -454,35 +750,224 @@ function renderCuboctahedron() {
     });
     nodeLayer.append(group);
   }
+
+  const dimensionLayer = createSvgElement("g", { "aria-hidden": "true" });
+  if (cubeViewMode === "2d") {
+    const dimensionPositions = new Map(
+      h6Dimensions.map((dimension, index) => {
+        const angle = -Math.PI / 2 + (2 * Math.PI * index) / h6Dimensions.length;
+        return [dimension.id, {
+          x: 260 + Math.cos(angle) * 186,
+          y: 180 + Math.sin(angle) * 145,
+          ...dimension,
+        }];
+      }),
+    );
+    const dimensionLinks = createSvgElement("g", { "aria-hidden": "true" });
+    const dimensionNodes = createSvgElement("g");
+    cubeMonths.forEach((month, index) => {
+      const dimension = dimensionPositions.get(month.dimension);
+      dimensionLinks.append(createSvgElement("line", {
+        x1: projected[index].x,
+        y1: projected[index].y,
+        x2: dimension.x,
+        y2: dimension.y,
+        class: `cube-dimension-link${selectedCubeMonth === index ? " is-highlighted" : ""}`,
+      }));
+    });
+    h6Dimensions.forEach((dimension) => {
+      const point = dimensionPositions.get(dimension.id);
+      const group = createSvgElement("g", {
+        class: "annual-dimension-node",
+        transform: `translate(${point.x} ${point.y})`,
+        tabindex: "0",
+        role: "button",
+        "aria-label": `Dimensión ${dimension.id}: ${dimension.name}`,
+      });
+      group.append(createSvgElement("circle", {
+        r: "19",
+        style: `--node-color: ${dimension.color}`,
+      }));
+      const label = createSvgElement("text", { x: "0", y: "1" });
+      label.textContent = dimension.id;
+      group.append(label);
+      group.addEventListener("click", () => {
+        const firstMonth = cubeMonths.findIndex((month) => month.dimension === dimension.id);
+        selectCubeMonth(firstMonth);
+      });
+      group.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          const firstMonth = cubeMonths.findIndex((month) => month.dimension === dimension.id);
+          selectCubeMonth(firstMonth);
+        }
+      });
+      dimensionNodes.append(group);
+    });
+    dimensionLayer.append(dimensionLinks, dimensionNodes);
+  }
+
   cubeLayer.replaceChildren(edgeLayer, nodeLayer);
+  annualDimensionLayer.replaceChildren(dimensionLayer);
 }
 
 function animateCuboctahedron(timestamp) {
   if (previousFrameTime) {
-    cubeAngle += (timestamp - previousFrameTime) * 0.00025;
+    const elapsed = timestamp - previousFrameTime;
+    cubeRotation.y += elapsed * 0.0002;
+    cubeRotation.x += elapsed * 0.00007;
+    cubeRotation.z += elapsed * 0.00004;
   }
   previousFrameTime = timestamp;
   renderCuboctahedron();
   cubeFrame = window.requestAnimationFrame(animateCuboctahedron);
 }
 
-cubeRotateButton.addEventListener("click", () => {
-  if (motionPreference.matches) {
-    cubeAngle += Math.PI / 6;
-    renderCuboctahedron();
-    return;
-  }
+function stopCubeAnimation() {
   if (cubeFrame !== null) {
     window.cancelAnimationFrame(cubeFrame);
     cubeFrame = null;
     previousFrameTime = 0;
-    cubeRotateButton.textContent = "Girar modelo ↻";
-    cubeRotateButton.setAttribute("aria-pressed", "false");
+  }
+  cubeRotateButton.textContent = "Auto-rotar";
+  cubeRotateButton.setAttribute("aria-pressed", "false");
+}
+
+function setCubeView(mode) {
+  cubeViewMode = mode;
+  annualCuboctahedron.classList.toggle("is-rotatable", mode === "3d");
+  annualNodeCount.textContent = mode === "2d" ? "18" : "12";
+  annualEdgeCount.textContent = mode === "2d" ? "36" : "24";
+  annualDegreeCount.textContent = mode === "2d" ? "5/2" : "4";
+  annualDegreeLabel.textContent = mode === "2d" ? "vecinos mes/H6" : "vecinos por mes";
+  if (mode === "2d") {
+    stopCubeAnimation();
+    annualCuboctahedron.setAttribute("aria-label", "Vista 2D combinada del grafo anual. Selecciona meses o dimensiones H6 para explorar la correspondencia propuesta.");
+    cubeInteractionHint.textContent = "Vista combinada 2D: cada mes se agrupa bajo una dimensión H6 propuesta; selecciona nodos para explorarla.";
+  } else {
+    annualCuboctahedron.setAttribute("aria-label", "Modelo anual interactivo 3D. Arrastra para girar; Shift + arrastre para inclinar; usa flechas y Q o E con el foco.");
+    cubeInteractionHint.textContent = "Arrastra para girar · Shift + arrastre para inclinar · Q/E para rotar · selecciona un mes.";
+  }
+  annualView2dButton.setAttribute("aria-pressed", String(mode === "2d"));
+  annualView3dButton.setAttribute("aria-pressed", String(mode === "3d"));
+  renderCuboctahedron();
+}
+
+annualView2dButton.addEventListener("click", () => setCubeView("2d"));
+annualView3dButton.addEventListener("click", () => setCubeView("3d"));
+cubeRotateButton.addEventListener("click", () => {
+  if (cubeViewMode !== "3d") {
+    setCubeView("3d");
+  }
+  if (motionPreference.matches) {
+    cubeRotation.y += Math.PI / 6;
+    renderCuboctahedron();
+    return;
+  }
+  if (cubeFrame !== null) {
+    stopCubeAnimation();
     return;
   }
   cubeRotateButton.textContent = "Pausar giro";
   cubeRotateButton.setAttribute("aria-pressed", "true");
   cubeFrame = window.requestAnimationFrame(animateCuboctahedron);
+});
+
+cubeResetButton.addEventListener("click", () => {
+  stopCubeAnimation();
+  cubeRotation = { ...initialCubeRotation };
+  selectedCubeMonth = null;
+  cubeMonth.textContent = "Selecciona un vértice";
+  cubeLabel.textContent = "La asignación organiza los doce meses; sus correspondencias H6 son propuestas y no relaciones empíricas.";
+  renderCuboctahedron();
+});
+
+annualCuboctahedron.addEventListener("pointerdown", (event) => {
+  if (cubeViewMode !== "3d" || event.button !== 0) {
+    return;
+  }
+  stopCubeAnimation();
+  cubeDrag = {
+    pointerId: event.pointerId,
+    x: event.clientX,
+    y: event.clientY,
+    moved: false,
+    roll: event.shiftKey,
+  };
+  annualCuboctahedron.setPointerCapture(event.pointerId);
+});
+
+annualCuboctahedron.addEventListener("pointermove", (event) => {
+  if (cubeDrag === null || event.pointerId !== cubeDrag.pointerId) {
+    return;
+  }
+  const deltaX = event.clientX - cubeDrag.x;
+  const deltaY = event.clientY - cubeDrag.y;
+  if (Math.abs(deltaX) + Math.abs(deltaY) > 2) {
+    cubeDrag.moved = true;
+  }
+  if (cubeDrag.roll || event.shiftKey) {
+    cubeRotation.z += deltaX * 0.01;
+  } else {
+    cubeRotation.y += deltaX * 0.01;
+    cubeRotation.x += deltaY * 0.01;
+  }
+  cubeDrag.x = event.clientX;
+  cubeDrag.y = event.clientY;
+  renderCuboctahedron();
+});
+
+annualCuboctahedron.addEventListener("pointerup", (event) => {
+  if (cubeDrag === null || event.pointerId !== cubeDrag.pointerId) {
+    return;
+  }
+  if (annualCuboctahedron.hasPointerCapture(event.pointerId)) {
+    annualCuboctahedron.releasePointerCapture(event.pointerId);
+  }
+  if (cubeDrag.moved) {
+    suppressNextCubeClick = true;
+    window.setTimeout(() => {
+      suppressNextCubeClick = false;
+    }, 50);
+  }
+  cubeDrag = null;
+});
+
+annualCuboctahedron.addEventListener("pointercancel", () => {
+  cubeDrag = null;
+});
+
+annualCuboctahedron.addEventListener("click", (event) => {
+  if (suppressNextCubeClick) {
+    event.preventDefault();
+    event.stopPropagation();
+    suppressNextCubeClick = false;
+  }
+}, true);
+
+annualCuboctahedron.addEventListener("keydown", (event) => {
+  const rotationStep = 0.12;
+  if (event.key === "ArrowLeft") {
+    cubeRotation.y -= rotationStep;
+  } else if (event.key === "ArrowRight") {
+    cubeRotation.y += rotationStep;
+  } else if (event.key === "ArrowUp") {
+    cubeRotation.x -= rotationStep;
+  } else if (event.key === "ArrowDown") {
+    cubeRotation.x += rotationStep;
+  } else if (event.key.toLowerCase() === "q") {
+    cubeRotation.z -= rotationStep;
+  } else if (event.key.toLowerCase() === "e") {
+    cubeRotation.z += rotationStep;
+  } else {
+    return;
+  }
+  event.preventDefault();
+  if (cubeViewMode === "2d") {
+    setCubeView("3d");
+  } else {
+    renderCuboctahedron();
+  }
 });
 
 const pInput = document.querySelector("#pValue");
@@ -507,6 +992,7 @@ function renderSchlafli() {
     curvatureFormula.textContent = "p y q deben ser enteros entre 3 y 20.";
     curvatureType.textContent = "Entrada no válida";
     schlafliSymbol.textContent = "{p, q}";
+    monthSchlafliSymbol.textContent = "{p, q}";
     schlafliDiagram.replaceChildren();
     return;
   }
@@ -514,6 +1000,7 @@ function renderSchlafli() {
   const index = (p - 2) * (q - 2);
   const geometry = index < 4 ? "esférica" : index === 4 ? "euclidiana" : "hiperbólica";
   schlafliSymbol.textContent = `{${p}, ${q}}`;
+  monthSchlafliSymbol.textContent = `{${p}, ${q}}`;
   curvatureFormula.textContent = `(${p} − 2)(${q} − 2) = ${index}`;
   curvatureType.textContent = `Geometría ${geometry}`;
 
@@ -547,7 +1034,8 @@ function renderSchlafli() {
 
 renderGraph();
 renderMatrix();
-renderWeeklyCycle();
+renderWeeklyGraph();
+renderMonthGraph();
 renderCuboctahedron();
 updateRatio();
 renderSchlafli();
