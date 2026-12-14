@@ -385,3 +385,72 @@ data consumers. *Journal of Management Information Systems, 12*(4), 5–33.
 
 Wilber, K. (1995). *Sex, ecology, spirituality*. Shambhala. (2000). *A theory of
 everything*. Shambhala.
+
+## Anexo D. Sistema de activación y modelos de contraste
+
+### Activación por calendario
+
+Cada día de la semana activa una arista del ciclo de dimensiones A–B–C–D–E–F–A,
+codificada en seis bits (uno por dimensión H6): domingo `100001` (F+A), lunes
+`110000` (A+B), martes `011000` (B+C), miércoles `001100` (C+D), jueves `000110`
+(D+E), viernes `000011` (E+F) y sábado `111111` (todas). Los catorce estados
+día/noche recorren ese ciclo: cada casillero del calendario enciende dos
+dimensiones vecinas y ahí se almacena lo observado en ese contexto —encuestas
+Likert, datos del sistema, bitácoras, commits, rituales de metodología ágil—.
+Los meses aplican la misma idea en ventana rotativa sobre el cuboctaedro anual
+(enero `110001`, marzo `111000`, abril `011000`, …): cada mes es una sección
+activa de dimensiones con cuatro vecinos. Seis bits admiten 64 activaciones
+posibles; el sistema usa 7 patrones semanales y 12 mensuales, alimentados por los
+36 ítems del Anexo C. Cada grafo modela una cosa distinta: H1–H12 la teoría, H6
+el estado, la semana y el mes el calendario de activación, el cuboctaedro las
+vecindades del año y Schläfli las topologías posibles.
+
+### Modelos matemáticos de contraste
+
+Ningún modelo responde todo; la propuesta combina tres pisos sobre el mismo
+grafo, respetando la exclusión de PLS-SEM y la separación entre estructura y
+estimación:
+
+| Piso | Modelo | Pregunta que responde | Datos que exige |
+|---|---|---|---|
+| 1 | Correlación de Spearman + bootstrap | ¿La dirección de cada arista se sostiene? | ~12 periodos de tabla de constructos |
+| 2 | Análisis de rutas (regresión por constructo destino) | ¿Qué magnitud tiene cada flecha, controlando las demás? | 10–15 periodos por predictor |
+| 3 | fsQCA + cadenas de Markov | ¿Qué configuraciones activan el resultado y cómo se mueve el sistema? | Casos calibrados 0–1; eventos tipificados |
+
+El análisis de rutas es el núcleo: el grafo H1–H12 ya es un diagrama de rutas
+(Wright, 1921; Pearl, 2009), y cada constructo destino (AT, ROB, DP, CD, TD) se
+estima con una regresión múltiple de coeficientes estandarizados comparables.
+fsQCA (Ragin, 1987, 2008) es el álgebra natural de los vectores de activación:
+qué configuraciones de condiciones son suficientes o necesarias para un
+resultado, con n chico y valores 0–1 como los del perfil H6. Markov cubre la
+dinámica discreta (fuera/dentro/incidencia) y el análisis de redes
+(Wasserman y Faust, 1994) la estructura declarada. Se descartan CB-SEM por n
+insuficiente, PLS-SEM por decisión del marco y dinámica de sistemas porque el
+grafo no tiene retroalimentación: adoptarla cambiaría el marco en lugar de
+estimarlo. Ningún piso convierte correlación en causalidad; cada uno declara
+sus supuestos y responde una pregunta distinta sobre el mismo fenómeno.
+
+### Referencias del anexo (APA 7, breve)
+
+Efron, B., y Tibshirani, R. J. (1993). *An introduction to the bootstrap*.
+Chapman & Hall.
+
+Kline, R. B. (2016). *Principles and practice of structural equation modeling*
+(4.ª ed.). Guilford.
+
+Norris, J. R. (1997). *Markov chains*. Cambridge University Press.
+
+Pearl, J. (2009). *Causality: Models, reasoning, and inference* (2.ª ed.).
+Cambridge University Press.
+
+Ragin, C. C. (1987). *The comparative method*. University of California Press.
+(2008). *Redesigning social inquiry*. University of Chicago Press.
+
+Spearman, C. (1904). The proof and measurement of association between two
+things. *American Journal of Psychology, 15*(1), 72–101.
+
+Wasserman, S., y Faust, K. (1994). *Social network analysis*. Cambridge
+University Press.
+
+Wright, S. (1921). Correlation and causation. *Journal of Agricultural Research,
+20*(7), 557–585.
