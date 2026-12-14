@@ -242,3 +242,146 @@ ingeniería de software y el pensamiento sistémico.
 | Cibernética de segundo orden | von Foerster (1974) | El observador dentro del sistema observado |
 | Cadenas de Markov | Norris (1997), *Markov Chains* | Referencia matemática de cadenas de Markov |
 | Teoría de grafos | Bondy y Murty (2008), *Graph Theory* | Grafos, matrices y redes |
+
+## Anexo C. Ítems del perfil H6 y lectura sociotécnica
+
+Cada dimensión del estado H6 se puntúa promediando seis ítems en [0,1]. La tabla
+define cada ítem, la pregunta de investigación que responde y su respaldo
+académico. A–C forman el subsistema técnico y D–F el subsistema social, en la
+tradición de sistemas sociotécnicos (Trist y Bamforth, 1951): el desempeño óptimo
+exige optimización conjunta, porque optimizar solo la tecnología degrada lo
+social, y viceversa. Es el mismo fenómeno que las hipótesis H1–H3 ya afirman:
+subir A–C sin D–F produce resistencia y adopción frágil. La visión integral de
+Wilber (1995, 2000) aporta el mapa de perspectivas —A–C miran el sistema desde
+fuera, D–F desde dentro— y Orlikowski (1992) el puente: la tecnología es a la
+vez producto y medio de la acción humana.
+
+### A · Arquitectura e infraestructura (tecnología)
+
+| Ítem | Definición operativa | Pregunta de investigación | Autor |
+|---|---|---|---|
+| A1 Disponibilidad | Tiempo de servicio efectivo / tiempo programado | ¿El sistema está presente cuando se le necesita? | Avizienis et al. (2004) |
+| A2 Equipos operativos | Equipos funcionando / equipos totales | ¿La infraestructura física sostiene la operación? | Bass et al. (2012) |
+| A3 Conectividad | % de tiempo sin cortes de red en horario de servicio | ¿La red es un cuello de botella del sistema? | Bass et al. (2012) |
+| A4 Respaldo verificado | Respaldo probado en el periodo (1/0) | ¿El sistema puede recuperarse de una pérdida? | ISO/IEC 25010 (2011) |
+| A5 Seguridad revisada | Rúbrica: parches, accesos y cuentas auditadas | ¿La arquitectura protege lo que custodia? | ISO/IEC 25010 (2011) |
+| A6 Capacidad libre | 1 − uso pico de CPU/almacenamiento | ¿Queda margen para crecer sin degradarse? | Bass et al. (2012) |
+
+### B · Procesos, desarrollo y calidad (tecnología)
+
+| Ítem | Definición operativa | Pregunta de investigación | Autor |
+|---|---|---|---|
+| B1 Despliegues estables | Despliegues sin reversión / despliegues totales | ¿El cambio técnico llega sin romper la operación? | Humphrey (1989) |
+| B2 Incidentes a tiempo | Incidentes resueltos en tiempo meta / totales | ¿El proceso responde cuando algo falla? | Humphrey (1989) |
+| B3 Robustez | 1 − (horas de caída / horas de servicio) | ¿Qué tan seguido el sistema deja de ser sistema? | Avizienis et al. (2004) |
+| B4 Validación previa | Rúbrica de pruebas antes de liberar | ¿Se verifica antes de exponer al usuario? | ISO/IEC 25010 (2011) |
+| B5 Documentación viva | Rúbrica de documentación actualizada | ¿El conocimiento del proceso sobrevive a las personas? | Humphrey (1989) |
+| B6 Sin retrabajo | 1 − (retrabajos / registros procesados) | ¿El proceso acierta a la primera? | Hammer y Champy (1993) |
+
+### C · Datos, información y funcionalidad (tecnología)
+
+| Ítem | Definición operativa | Pregunta de investigación | Autor |
+|---|---|---|---|
+| C1 Completitud | Registros completos / registros totales | ¿El dato existe cuando se busca? | Wang y Strong (1996) |
+| C2 Sin duplicados | 1 − duplicados / registros totales | ¿Cada entidad aparece una sola vez? | Pipino et al. (2002) |
+| C3 Formato válido | Registros con formato y catálogo válidos / totales | ¿El dato obedece sus propias reglas? | Pipino et al. (2002) |
+| C4 Funcionalidad usada | Funciones usadas / funciones disponibles | ¿Lo construido es lo que se necesita? | Davis (1989) |
+| C5 Reportes a tiempo | Reportes entregados en fecha / requeridos | ¿La información llega cuando decide? | Wang y Strong (1996) |
+| C6 Trazabilidad | % registros con origen y responsable | ¿Se puede reconstruir la historia del dato? | Redman (1996) |
+
+### D · Percepción, experiencia e interacción (humano)
+
+| Ítem | Definición operativa | Pregunta de investigación | Autor |
+|---|---|---|---|
+| D1 Rapidez percibida | Ítem Likert: «el sistema responde rápido» | ¿La velocidad técnica se siente velocidad? | Davis (1989) |
+| D2 Facilidad de uso | Ítem Likert: «entiendo qué hacer sin ayuda» | ¿La interfaz enseña o exige? | Davis (1989); Nielsen (1994) |
+| D3 Soporte percibido | Ítem Likert: «sé a quién acudir si falla» | ¿El usuario se siente acompañado por el sistema? | Parasuraman et al. (1988) |
+| D4 Agilidad de ingreso | Ítem Likert: «el ingreso con credencial es ágil» | ¿El ritual de acceso fluye o fricciona? | Nielsen (1994) |
+| D5 Satisfacción general | Ítem Likert de satisfacción global | ¿El conjunto se vive como buen servicio? | Parasuraman et al. (1988) |
+| D6 Sin quejas | 1 − quejas / usuarios activos, acotado [0,1] | ¿El silencio es satisfacción o resignación? | Parasuraman et al. (1988) |
+
+### E · Identidad, necesidades y decisiones (humano)
+
+| Ítem | Definición operativa | Pregunta de investigación | Autor |
+|---|---|---|---|
+| E1 Necesidad cubierta | Ítem Likert: «cubre lo que necesito» | ¿El sistema responde a mi necesidad real? | Deci y Ryan (2000) |
+| E2 Mis datos correctos | Ítem Likert: «mis datos están correctos» | ¿El sistema me representa bien? | Wang y Strong (1996) |
+| E3 Puedo corregir | Ítem Likert: «puedo corregir un dato mío» | ¿Tengo agencia sobre mi identidad en el sistema? | Deci y Ryan (2000) |
+| E4 Decisión informada | Decisiones con información del sistema / totales | ¿Se decide con el sistema o a pesar de él? | Simon (1960) |
+| E5 Necesidades atendidas | Necesidades resueltas / registradas | ¿Lo pedido se convierte en respuesta? | Parasuraman et al. (1988) |
+| E6 Confianza | Ítem Likert: confianza en el manejo de datos | ¿Entrego mis datos sin temor? | Mayer et al. (1995) |
+
+### F · Aprendizaje, adaptación y contexto (humano)
+
+| Ítem | Definición operativa | Pregunta de investigación | Autor |
+|---|---|---|---|
+| F1 Capacitación | Personal capacitado / personal total | ¿La gente sabe lo que el sistema exige? | Senge (1990) |
+| F2 Cultura de cambio | Ítem Likert: «se explica el porqué del cambio» | ¿El cambio se comprende o se impone? | Kotter (1996) |
+| F3 Adaptación | Tiempo de adaptación invertido y normalizado | ¿Cuánto tarda el sistema humano en reequilibrarse? | Argyris y Schön (1978) |
+| F4 Mejora participativa | Mejoras de usuarios implementadas / propuestas | ¿El sistema aprende de quien lo usa? | Nonaka y Takeuchi (1995) |
+| F5 Lecciones documentadas | Rúbrica tras incidentes | ¿El error se convierte en conocimiento? | Argyris y Schön (1978) |
+| F6 Contexto declarado | Rúbrica de factores externos del periodo | ¿Qué del entorno explica lo que el modelo no? | Checkland (1981) |
+
+### Referencias del anexo (APA 7, breve)
+
+Argyris, C., y Schön, D. A. (1978). *Organizational learning: A theory of action
+perspective*. Addison-Wesley.
+
+Avizienis, A., Laprie, J.-C., Randell, B., y Landwehr, C. (2004). Basic concepts
+and taxonomy of dependable and secure computing. *IEEE Transactions on Dependable
+and Secure Computing, 1*(1), 11–33.
+
+Bass, L., Clements, P., y Kazman, R. (2012). *Software architecture in practice*
+(3.ª ed.). Addison-Wesley.
+
+Checkland, P. (1981). *Systems thinking, systems practice*. Wiley.
+
+Davis, F. D. (1989). Perceived usefulness, perceived ease of use, and user
+acceptance of information technology. *MIS Quarterly, 13*(3), 319–340.
+
+Deci, E. L., y Ryan, R. M. (2000). The "what" and "why" of goal pursuits: Human
+needs and the self-determination of behavior. *Psychological Inquiry, 11*(4),
+227–268.
+
+Hammer, M., y Champy, J. (1993). *Reengineering the corporation*. HarperBusiness.
+
+Humphrey, W. S. (1989). *Managing the software process*. Addison-Wesley.
+
+ISO/IEC. (2011). *ISO/IEC 25010: Systems and software engineering — Systems and
+software Quality Requirements and Evaluation (SQuaRE)*.
+
+Kotter, J. P. (1996). *Leading change*. Harvard Business School Press.
+
+Mayer, R. C., Davis, J. H., y Schoorman, F. D. (1995). An integrative model of
+organizational trust. *Academy of Management Review, 20*(3), 709–734.
+
+Nielsen, J. (1994). *Usability engineering*. Morgan Kaufmann.
+
+Nonaka, I., y Takeuchi, H. (1995). *The knowledge-creating company*. Oxford
+University Press.
+
+Orlikowski, W. J. (1992). The duality of technology: Rethinking the concept of
+technology in organizations. *Organization Science, 3*(3), 398–427.
+
+Parasuraman, A., Zeithaml, V. A., y Berry, L. L. (1988). SERVQUAL: A
+multiple-item scale for measuring consumer perceptions of service quality.
+*Journal of Retailing, 64*(1), 12–40.
+
+Pipino, L. L., Lee, Y. W., y Wang, R. Y. (2002). Data quality assessment.
+*Communications of the ACM, 45*(4), 211–218.
+
+Redman, T. C. (1996). *Data quality for the information age*. Artech House.
+
+Senge, P. M. (1990). *The fifth discipline*. Doubleday.
+
+Simon, H. A. (1960). *The new science of management decision*. Harper & Row.
+
+Trist, E. L., y Bamforth, K. W. (1951). Some social and psychological
+consequences of the longwall method of coal-getting. *Human Relations, 4*(1),
+3–38.
+
+Wang, R. Y., y Strong, D. M. (1996). Beyond accuracy: What data quality means to
+data consumers. *Journal of Management Information Systems, 12*(4), 5–33.
+
+Wilber, K. (1995). *Sex, ecology, spirituality*. Shambhala. (2000). *A theory of
+everything*. Shambhala.
