@@ -168,3 +168,77 @@ Incluye al menos una dimensión de software y, si ya tienes una fuente adecuada,
 no fabriques valores faltantes. Con ese primer lote podemos acordar factores comparables,
 revisar objetivos y decidir si hay datos suficientes para una matriz de transición u otro
 modelo. El cuaderno no construirá un índice H6 global hasta definir las escalas y pesos.
+
+## Anexo A. Antecedentes
+
+Este marco no nació como marco. Es la forma actual de una pregunta que ha cambiado
+de objeto varias veces, y cada etapa dejó una pieza que el modelo conserva.
+
+1. **Tamos y sus empresas.** El proyecto comenzó como un análisis de Tamos y de la
+   evolución de sus empresas: cómo una comunidad y sus organizaciones cambian en el
+   tiempo. De ahí viene la exigencia de delimitar el sistema —propósito, frontera,
+   entorno y escala— antes de medir nada, y la idea de que el fenómeno tiene una
+   evolución ontológica que el modelo debe seguir, no congelar.
+
+2. **Cadenas de Markov y matrices.** Después la pregunta se volvió matemática: ¿qué
+   información pueden aportar las matrices sobre un sistema que cambia de estado?
+   De esa etapa quedan las matrices de transición y, sobre todo, su disciplina:
+   una matriz normalizada por filas no es automáticamente una cadena de Markov;
+   hacen falta estados definidos y transiciones observadas.
+
+3. **Un sistema de información en Pemex (GSP).** La noción de sistemas se volvió
+   concreta al trabajar con un sistema de información real, con procesos, datos y
+   registros de operación. De ahí viene el respeto por la evidencia disponible:
+   los registros describen eventos y cobertura parcial, no demuestran causalidad
+   ni ocupación física.
+
+4. **Aspectos humanos de la ingeniería de software.** Luego se integraron las ideas
+   holísticas sobre el lado humano del software: percepción, identidad, aprendizaje.
+   Un sistema sociotécnico no se entiende solo desde fuera; quien lo usa y quien lo
+   modela también perciben, y esa percepción —individual y colectiva— forma parte
+   del fenómeno. De esta etapa nacen las dimensiones humanas D–F del estado H6.
+
+5. **SIGAPES: un sistema visual de datos biométricos.** El proyecto evolucionó con
+   SIGAPES (repo FCAT-SGA), un sistema de gestión de acceso con bases de datos,
+   backend de un compañero y frontend propio del módulo de ingreso de huella
+   digital, construido en .NET/WPF con triggers SQL y DLL fabricadas para el lector
+   DigitalPersona. De ahí viene la convicción de que el modelo debe poder verse:
+   grafos y matrices explorables, no solo ecuaciones. Y una lección epistemológica
+   central: un registro de acceso no equivale a una persona presente.
+
+6. **El sistema actual y los datos por venir.** Hoy el caso vivo es el módulo de
+   ingreso de credenciales del centro de cómputo (CTI) y su sistema institucional
+   en PHP, que concentra registros, horarios y perfiles académicos. De ese módulo
+   vienen los resúmenes de acceso 2024-3 y 2025-1 que el cuaderno conserva por
+   separado. Esos datos —agregados o con identificadores seudónimos, nunca datos
+   personales— pueden alimentar las plantillas de eventos y objetivos y, con
+   estados definidos y cobertura suficiente, permitir por fin estimar transiciones
+   en lugar de solo representarlas.
+
+La comparativa es directa: el modelo original preguntaba cómo evoluciona una
+comunidad; el actual pregunta cómo representar cualquier sistema que evoluciona,
+separando lo observado de lo hipotético. Cambió el objeto, no la pregunta.
+
+## Anexo B. Autores por constructo
+
+Referencias breves para fundamentar cada constructo y principio del marco desde la
+ingeniería de software y el pensamiento sistémico.
+
+| Constructo o principio | Autor (año) | Aporte |
+|---|---|---|
+| CC · Cultura de cambio | Kotter (1996), *Leading Change* | Cómo se construye cultura de cambio |
+| RC · Resistencia al cambio | Lewin (1947); Rogers (1962), *Diffusion of Innovations* | Cambio organizacional y curva de adopción |
+| AT · Adopción tecnológica | Davis (1989), modelo TAM; Venkatesh et al. (2003), UTAUT | Utilidad y facilidad percibidas predicen adopción |
+| INF · Infraestructura | Bass, Clements y Kazman (2012), *Software Architecture in Practice* | Arquitectura y atributos de calidad |
+| ROB · Robustez | Avizienis et al. (2004), taxonomía de dependabilidad | Confiabilidad, disponibilidad, tolerancia a fallas |
+| DP · Desempeño de procesos | Humphrey (1989), *Managing the Software Process* | Madurez de procesos (CMM) |
+| DQ · Calidad de datos | Wang y Strong (1996) | Dimensiones de calidad desde el consumidor de datos |
+| MS · Modelado sistémico | Meadows (2008), *Thinking in Systems*; Senge (1990), *The Fifth Discipline* | Pensamiento sistémico y organización que aprende |
+| CD · Calidad de decisión | Simon (1960); Kahneman (2011), *Thinking, Fast and Slow* | Racionalidad limitada y sesgos de decisión |
+| TD · Transformación digital | Westerman, Bonnet y McAfee (2014), *Leading Digital*; Vial (2019) | Capacidad digital y revisión académica del concepto |
+| Aspectos humanos de la IS | Brooks (1975), *The Mythical Man-Month*; DeMarco y Lister (1987), *Peopleware* | Factor humano en proyectos y equipos de software |
+| Holones y holoarquía | Koestler (1967), *The Ghost in the Machine* | Origen del concepto holón |
+| Visión integral | Wilber (1995), *Sex, Ecology, Spirituality*; (2000), *A Theory of Everything* | Cuadrantes, niveles y holoarquías (AQAL) |
+| Cibernética de segundo orden | von Foerster (1974) | El observador dentro del sistema observado |
+| Cadenas de Markov | Norris (1997), *Markov Chains* | Referencia matemática de cadenas de Markov |
+| Teoría de grafos | Bondy y Murty (2008), *Graph Theory* | Grafos, matrices y redes |
